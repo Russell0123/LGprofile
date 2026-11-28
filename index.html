@@ -564,7 +564,7 @@ function pushAway(a,s,minX,minY){
    round), so it can still be dropped between rows to open a new one. */
 function clusterRows(entries){const n=entries.length,par=entries.map((_,i)=>i),find=i=>par[i]===i?i:(par[i]=find(par[i]));
   const mid=(a,b)=>{const c=a.y+a.h/2;return c>b.y+b.h*.2&&c<b.y+b.h*.8};
-  const link=(a,b)=>{const ov=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);if(ov<=0)return false;
+  const link=(a,b)=>{if(a.sel&&b.sel)return true;const ov=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);if(ov<=0)return false;
     if(a.drag||b.drag)return mid(a,b)||mid(b,a);return ov>=.5*Math.min(a.h,b.h)};
   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(find(i)!==find(j)&&link(entries[i],entries[j]))par[find(i)]=find(j);
   const groups={};entries.forEach((e,i)=>{(groups[find(i)]||(groups[find(i)]=[])).push(e)});
@@ -628,7 +628,7 @@ function layoutRows(){const maxW=Math.max(120,wrap.clientWidth-2*PAD),mob=isMobi
       rows.forEach((r,i)=>{if(i)yy+=GAP;const y0=yy;yy=layRow(r,FPAD,yy,1e9,kObs);
         if(strips)strips.push({key:f.id+':'+i,fid:f.id,y:y0,h:yy-y0,ids:r.map(o=>o.id)})});
       let hh=rows.length?yy+FPAD:fh(f)+110,ww=maxW;for(const o of inC(f.id)){if(lpin(o))hh=Math.max(hh,o.y+o.h+FPAD);if(!mob)ww=Math.max(ww,o.x+o.w+FPAD)}
-      f.x=PAD;f.w=ww;f.h=folded(f)?fh(f):Math.max(hh,f.mh||0);
+      f.x=PAD;f.w=ww;f.h=folded(f)?fh(f):Math.max(hh,f.mh||0,keepH&&keepH[f.id]||0);
       for(let g=0;g<100;g++){const hit=hitAny(bObs,PAD,y,f.w,f.h);if(!hit)break;y=hit.y+hit.h+FGAP}
       f.y=y;y+=f.h;prev='f'}
     /* rows on the page itself: endless to the right on desktop; on phones they wrap to the screen width
@@ -1199,35 +1199,44 @@ function moveDrag(e){const d=drag;
   if(d.k==='img'){const im=img(d.id),f=folderAt(e.clientX,e.clientY),c=f?f.id:null;setOver(c);
     const fo=f?forg(f):{x:0,y:0},a={x:d.bx-fo.x,y:d.by-fo.y,w:im.w,h:im.h};
     if(pushOn())for(const s of inC(c))if(s.id!==d.id&&!pinned(s)){const r=ratio(a,s);if(r>0&&r<HEAVY)pushAway(a,s,f?4:0,f?fh(f):0)}
-    moveOthers(d);render({skip:d.id,extra:f?{c,...a}:null})}
+    moveOthers(d,false,c,a.x,a.y);render({skip:d.id,extra:f?{c,...a}:null})}
   else{const f=fol(d.id),a={x:d.bx,y:d.by,w:f.w,h:f.h};
     if(pushOn())for(const s of [...bF().filter(x=>x!==f),...inC(null)]){if(pinned(s))continue;const r=ratio(a,s);if(r>0&&r<HEAVY)pushAway(a,s,0,0)}
     render({skip:d.id})}}
-function tidyPreview(d,e){
+/* while dragging in tidy mode, folders keep at least their starting height, so the spot under the pointer
+   doesn't jump away when the dragged items leave their old row */
+let keepH=null;
+function tidyPreview(d,e,fin){keepH=fin||d.k!=='img'?null:Object.fromEntries(S.folders.map(f=>[f.id,(d.snap[f.id]||f).h]));
   if(d.k==='img'){const im=img(d.id);let f=folderAt(e.clientX,e.clientY);
     /* pointer on a folder's title strip = "put it just above this folder" (a new row of its own) */
     if(f&&!f.fl&&bpt(e.clientX,e.clientY).y-f.y<fh(f)*.6&&(im.folder||null)!==f.id){const sf=d.snap[f.id]||f;setOver(null);im.folder=null;
       d.rect={x:d.bx,y:sf.y-im.h/2-1,w:im.w,h:im.h}}
     else{setOver(f&&f.id);im.folder=f?f.id:null;const fo=f?forg(f):{x:0,y:0};d.rect={x:d.bx-fo.x,y:d.by-fo.y,w:im.w,h:im.h}}}
   else d.rect={x:d.bx,y:d.by,w:d.snap[d.id].w,h:d.snap[d.id].h};
-  const s0=d.snap[d.id],same=d.k==='img'&&s0&&(img(d.id).folder||null)===s0.folder,ox=same?d.rect.x-s0.x:0,oy=same?d.rect.y-s0.y:0,oth=new Set(same?d.others||[]:[]);
-  tidy(o=>o.id===d.id?{...d.rect,drag:true}:oth.has(o.id)&&d.snap[o.id].folder===s0.folder?{...d.snap[o.id],x:d.snap[o.id].x+ox,y:d.snap[o.id].y+oy,drag:true}:(d.snap[o.id]||o))}
+  const s0=d.snap[d.id],om=new Map();
+  if(d.k==='img'&&d.others&&d.others.length){const tf=img(d.id).folder||null;let nx=d.rect.x+d.rect.w+1;
+    for(const id of d.others){const o=img(id),q=d.snap[id];if(!o||!q)continue;o.folder=tf;
+      const p=q.folder===s0.folder?{x:d.rect.x+q.x-s0.x,y:d.rect.y+q.y-s0.y}:{x:(nx+=1)-1,y:d.rect.y};
+      om.set(id,{...p,w:q.w,h:q.h,drag:true,sel:true})}}
+  tidy(o=>o.id===d.id?{...d.rect,drag:true,sel:!!om.size}:om.get(o.id)||(d.snap[o.id]||o))}
 /* the rest of the selection follows the dragged item by the same offset (each stays in its own folder) */
-function moveOthers(d,fin){if(!d.others||!d.others.length)return;const dx=d.bx-d.bx0,dy=d.by-d.by0;
-  for(const id of d.others){const o=img(id),q=d.snap[id];if(!o||!q)continue;o.folder=q.folder;const f=q.folder?fol(q.folder):null;
-    o.x=Math.round(q.x+dx);o.y=Math.round(q.y+dy);if(fin){o.x=Math.max(f?4:0,o.x);o.y=Math.max(f?fh(f):0,o.y);o.z=++S.zc}}}
+function moveOthers(d,fin,tf,mx,my){if(!d.others||!d.others.length)return;const dx=d.bx-d.bx0,dy=d.by-d.by0,s0=d.snap[d.id];
+  for(const id of d.others){const o=img(id),q=d.snap[id];if(!o||!q)continue;
+    if(q.folder===s0.folder){o.folder=tf;o.x=Math.round(mx+q.x-s0.x);o.y=Math.round(my+q.y-s0.y)}
+    else{o.folder=q.folder;o.x=Math.round(q.x+dx);o.y=Math.round(q.y+dy)}
+    const f=o.folder?fol(o.folder):null;if(fin){o.x=Math.max(f?4:0,o.x);o.y=Math.max(f?fh(f):0,o.y);o.z=++S.zc}}}
 function endDrag(d,e){setOver(null);d.el.classList.remove('dragging');
   if(d.fl||(d.k==='frz'&&isFl(fol(d.id)))){const f=fol(d.id),q=clampFl(f);d.el.classList.remove('noanim');
     if(q.x!==f.x||q.y!==f.y){f.x=q.x;f.y=q.y;d.el.classList.add('spring');setTimeout(()=>d.el.classList.remove('spring'),480)}render();save();commit(d.before);return}
   if(d.k==='irz'||d.k==='frz'){$('#guide').style.display='none';d.el.classList.remove('noanim');
     if(S.mode==='tidy')tidy(o=>d.snap[o.id]||o);render();save();commit(d.before);return}
   let noAnim=false;
-  if(S.mode==='tidy'){tidyPreview(d,e);setOver(null);if(d.k==='img')noAnim=(img(d.id).folder||null)!==d.snap[d.id].folder}
+  if(S.mode==='tidy'){tidyPreview(d,e,true);setOver(null);if(d.k==='img')noAnim=(img(d.id).folder||null)!==d.snap[d.id].folder}
   else if(d.k==='folder'){const f=fol(d.id);f.x=Math.max(0,Math.round(d.bx));f.y=Math.max(0,Math.round(d.by));f.z=++S.zc}
   else{const im=img(d.id),t=folderAt(e.clientX,e.clientY),c=t?t.id:null;noAnim=c!==d.snap[d.id].folder;
     const to=t?forg(t):{x:0,y:0};im.folder=c;im.x=Math.round(d.bx-to.x);im.y=Math.round(d.by-to.y);im.z=++S.zc;
     if(t){im.x=Math.max(4,im.x);im.y=Math.max(fh(t),im.y)}else{im.x=Math.max(0,im.x);im.y=Math.max(0,im.y)}
-    moveOthers(d,true)}
+    moveOthers(d,true,c,im.x,im.y)}
   if(noAnim)d.el.classList.add('noanim');render();if(noAnim){void d.el.offsetWidth;d.el.classList.remove('noanim')}save();commit(d.before)}
 let pendMove=null,raf=0;
 function flushMove(){if(raf){cancelAnimationFrame(raf);raf=0}if(drag&&drag.on&&pendMove)moveDrag(pendMove);pendMove=null}
