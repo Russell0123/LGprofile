@@ -207,6 +207,10 @@ body.mob #tools{left:8px;top:8px;flex-wrap:wrap;max-width:calc(100% - 140px)}
 #help ol.steps{padding-left:24px}
 #help ol.steps li{margin:6px 0}
 #help .tip{margin:0 0 14px;font-size:13px;color:var(--ui2)}
+/* multi-selection */
+.img.msel{outline:1.5px dashed var(--ui);outline-offset:2px}
+.img.msel .h{display:none!important}
+#marq{position:fixed;display:none;z-index:250000;pointer-events:none;border:1px solid rgba(160,175,255,.9);background:rgba(127,140,255,.14);border-radius:2px}
 /* text toolbar */
 #tbar{position:fixed;display:none;flex-direction:column;gap:6px;padding:8px 10px;background:rgba(40,40,44,.88);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:10px;z-index:300000;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 #tbar.show{display:flex}
@@ -419,6 +423,7 @@ body.mob #bt{display:none!important}
 <li>資料夾標題也可以雙擊，用同樣的工具列改樣式。</li>
 </ul></details>
 <details><summary>圖片</summary><ul>
+<li>多選：在空白處拖出框框，或按住 Ctrl（Shift）點選；選好的東西會一起移動、一起縮放。Ctrl+G 建立群組、Ctrl+Shift+G 取消群組（群組之後點一下就會整組選取）。</li>
 <li>拖曳移動；四角縮放；上下左右的把手可以裁切邊緣；雙擊或右鍵「圖片資訊」可加標題與說明。</li>
 <li>右鍵：圓形（頭像）、透明背景（去背圖，去掉外框陰影）、暴雷內容（模糊遮蔽，訪客點一下才顯示）。</li>
 </ul></details>
@@ -510,7 +515,7 @@ const snap=()=>JSON.stringify(S);
 function commit(b){if(b&&b!==snap()){hist.push(b);if(hist.length>150)hist.shift();redoS.length=0}}
 function undo(){if(drag||editId||!hist.length)return;redoS.push(snap());S=JSON.parse(hist.pop());afterHist()}
 function redo(){if(drag||editId||!redoS.length)return;hist.push(snap());S=JSON.parse(redoS.pop());afterHist()}
-function afterHist(){if(selId&&!img(selId))selId=null;if(infoId){const im=img(infoId);if(!im)closeInfo();else{$('#ititle').value=im.title||'';$('#inote').value=im.note||''}}
+function afterHist(){if(selId&&!img(selId)&&!fol(selId))selId=null;for(const id of [...multi])if(!img(id))multi.delete(id);if(infoId){const im=img(infoId);if(!im)closeInfo();else{$('#ititle').value=im.title||'';$('#inote').value=im.note||''}}
   refresh()}
 function refresh(){if(S.mode==='tidy')relayoutTidy();render();save()}
 
@@ -708,7 +713,7 @@ function render(o={}){
     el.firstChild.style.left=mr+'px';liveS.add(s.key)}
   for(const im of S.images){seen.add(im.id);const el=els[im.id]||mkItem(im);if(im.id===o.skip)continue;
     const so=stripOf[im.id],p=so?so.el:(im.folder?els[im.folder]:board);if(el.parentNode!==p)p.appendChild(el);
-    paint(im,el,so?so.oy:0);el.style.zIndex=im.z||1;el.classList.toggle('glass',g.has(im.id));el.classList.toggle('sel',im.id===selId);
+    paint(im,el,so?so.oy:0);el.style.zIndex=im.z||1;el.classList.toggle('glass',g.has(im.id));el.classList.toggle('sel',im.id===selId);el.classList.toggle('msel',multi.has(im.id)&&im.id!==selId);
     el.classList.toggle('locked',!!im.locked);setLock(el,im.locked?'shut':'open');
     if(!isText(im)){el.classList.toggle('round',!!im.round);el.classList.toggle('cut',!!im.cut);el.classList.toggle('spoil',!!im.spoil);el.classList.toggle('shown',spoilSeen.has(im.id))}}
   for(const id in els)if(!seen.has(id)){els[id].remove();delete els[id]}
@@ -931,7 +936,7 @@ function mkItem(im){const id=im.id,el=document.createElement('div');el.className
   if(EDIT)for(const d of DIRS){const h=document.createElement('div');h.className='h '+d;
     h.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.stopPropagation();drag={k:'irz',id,el,dir:d,sx:e.clientX,sy:e.clientY,on:false}});el.appendChild(h)}
   el.addEventListener('pointerdown',e=>{if(e.button!==0||editId===id)return;e.stopPropagation();const touch=e.pointerType==='touch';
-    const k=pinned(img(id))||(touch&&selId!==id)?'tap':'img';drag={k,id,el,touch,sx:e.clientX,sy:e.clientY,on:false}});
+    const k=pinned(img(id))||(touch&&selId!==id)?'tap':'img';drag={k,id,el,touch,mod:e.ctrlKey||e.metaKey||e.shiftKey,sx:e.clientX,sy:e.clientY,on:false}});
   el.addEventListener('dblclick',e=>{if(!EDIT)return;e.stopPropagation();const o=img(id);if(isText(o))startEdit(id);else if(isPic(o))openInfo(id)});
   addLock(el,id);
   el.addEventListener('pointerenter',()=>hoverId=id);
@@ -957,7 +962,22 @@ function toggleFold(id){const f=fol(id);if(!f)return;
   if(EDIT){const b=snap();f.fold=!f.fold;if(!f.fold)delete f.fold;refresh();commit(b)}
   else{flv[id]=!folded(f);if(S.mode==='tidy')relayoutTidy();render()}}
 function rename(id){startEdit(id,true)}
-function select(id){selId=id;render()}
+/* multi-selection: `multi` holds every selected item; selId is the one the handles belong to.
+   Items with the same `g` form a saved group and are always selected together. */
+const multi=new Set();
+const groupIds=id=>{const o=img(id);return o&&o.g?S.images.filter(i=>i.g===o.g).map(i=>i.id):[id]};
+const multiOthers=id=>[...multi].filter(x=>x!==id&&img(x)&&!pinned(img(x)));
+function selectItem(id,add){const ids=groupIds(id);
+  if(add){if(ids.every(x=>multi.has(x)))ids.forEach(x=>multi.delete(x));else ids.forEach(x=>multi.add(x));selId=multi.has(id)?id:([...multi][0]||null)}
+  else{multi.clear();ids.forEach(x=>multi.add(x));selId=id}
+  render()}
+function select(id){if(id&&img(id))return selectItem(id);selId=id;multi.clear();render()}
+function delMany(ids){const b=snap(),set=new Set(ids);if(editId&&set.has(editId)){editId=null;tbar.classList.remove('show')}
+  S.images=S.images.filter(i=>!set.has(i.id));multi.clear();selId=null;hoverId=null;if(S.mode==='tidy')tidy();render();save();commit(b)}
+function groupSel(){const ids=[...multi].filter(img);if(ids.length<2){toast('先選取兩個以上的物件');return}
+  const b=snap(),gid=uid('g');ids.forEach(id=>img(id).g=gid);render();save();commit(b);toast(`已建立群組（${ids.length} 個）`)}
+function ungroupSel(){const ids=[...multi].filter(id=>img(id)&&img(id).g);if(!ids.length){toast('選取的物件沒有群組');return}
+  const b=snap();ids.forEach(id=>delete img(id).g);render();save();commit(b);toast('已取消群組')}
 /* ---------- locks ---------- */
 const pinned=o=>!!o&&(!!o.locked||o.lock==='all'||(!!o.folder&&!!(fol(o.folder)||{}).lock));
 const LKP='<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',LKS='<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6">';
@@ -1083,13 +1103,15 @@ function restore(d){for(const f of S.folders){const s=d.snap[f.id];if(s){f.x=s.x
 function startDrag(){const d=drag;d.on=true;d.before=snap();closeMenu();
   d.snap={};for(const f of S.folders)d.snap[f.id]={x:f.x,y:f.y,w:f.w,h:f.h};
   for(const i of S.images)d.snap[i.id]={x:i.x,y:i.y,w:i.w,h:i.h,folder:i.folder||null};
-  if(d.k==='irz'){const im=img(d.id);d.b0={x:im.x,y:im.y,w:im.w,h:im.h,crop:{...cropOf(im)},size:im.size,sw:im.sw||0,bw:im.bw||im.w};d.el.classList.add('noanim');return}
+  if(d.k==='irz'){if(!multi.has(d.id)){multi.clear();groupIds(d.id).forEach(x=>multi.add(x))}
+    d.others=multiOthers(d.id).map(id=>{const o=img(id);return[o,{x:o.x,y:o.y,w:o.w,h:o.h,size:o.size,sw:o.sw||0,bw:o.bw||o.w,folder:o.folder||null}]});
+    const im=img(d.id);d.b0={x:im.x,y:im.y,w:im.w,h:im.h,crop:{...cropOf(im)},size:im.size,sw:im.sw||0,bw:im.bw||im.w};d.el.classList.add('noanim');return}
   if(d.k==='frz'){const f=fol(d.id);if(f.fl){const r=d.el.getBoundingClientRect();f.x=Math.round(r.left);f.y=Math.round(r.top)}d.f0={x:f.x,y:f.y,w:f.w,h:f.h,pad:{r:0,b:0,...(f.pad||{})}};d.kids=inC(f.id).map(i=>[i,i.x,i.y]);d.el.classList.add('noanim');return}
   if(d.k==='folder'&&isFl(fol(d.id))){const f=fol(d.id),r=d.el.getBoundingClientRect();f.x=r.left;f.y=r.top;d.fl=true;d.ox=d.sx-r.left;d.oy=d.sy-r.top;d.el.classList.remove('spring');d.el.classList.add('dragging');return}
-  if(d.k==='img')selId=d.id;
+  if(d.k==='img'){if(!multi.has(d.id)){multi.clear();groupIds(d.id).forEach(x=>multi.add(x))}selId=d.id;d.others=multiOthers(d.id)}
   const r=d.el.getBoundingClientRect(),br=board.getBoundingClientRect();d.ox=d.sx-r.left;d.oy=d.sy-r.top;
   if(d.el.parentNode!==board)board.appendChild(d.el);
-  d.el._bx=null;d.bx=r.left-br.left;d.by=r.top-br.top;d.el.style.left=d.bx+'px';d.el.style.top=d.by+'px';d.el.classList.add('dragging')}
+  d.el._bx=null;d.bx=r.left-br.left;d.by=r.top-br.top;d.bx0=d.bx;d.by0=d.by;d.el.style.left=d.bx+'px';d.el.style.top=d.by+'px';d.el.classList.add('dragging')}
 /* snap a height to same-container items (tidy mode only) */
 function snapH(im,h,top){const g=$('#guide');if(S.mode!=='tidy'){g.style.display='none';return h}
   let best=null;for(const o of inC(im.folder||null))if(o!==im){const dd=Math.abs(o.h-h);if(dd<10&&(!best||dd<best.d))best={d:dd,h:o.h}}
@@ -1104,7 +1126,13 @@ function resizeMove(d,e){const im=img(d.id),b=d.b0,dx=e.clientX-d.sx,dy=e.client
     if(isLine(im)){const ww=Math.max(12,Math.round(b.w+sx*dx)),hh=Math.max(12,Math.round(b.h+sy*dy));if(im.kind!=='v')im.w=ww;if(im.kind!=='h')im.h=hh}
     else if(isText(im)){im.size=Math.max(6,Math.min(600,b.size*s));im.sw=Math.round(b.sw*s*10)/10;if(im.wrap)im.bw=Math.round(b.bw*s);paint(im,d.el)}
     else{im.w=Math.round(b.w*s);im.h=Math.round(b.h*s)}
-    im.x=Math.round(sx<0?b.x+b.w-im.w:b.x);im.y=Math.round(sy<0?b.y+b.h-im.h:b.y)}
+    im.x=Math.round(sx<0?b.x+b.w-im.w:b.x);im.y=Math.round(sy<0?b.y+b.h-im.h:b.y);
+    /* the rest of the selection scales by the same factor around the fixed corner (same folder) or in place */
+    if(d.others&&d.others.length){const ax=sx<0?b.x+b.w:b.x,ay=sy<0?b.y+b.h:b.y,pf=im.folder||null;
+      for(const [o,q] of d.others){if(isText(o)){o.size=Math.max(6,Math.min(600,q.size*s));o.sw=Math.round(q.sw*s*10)/10;if(o.wrap)o.bw=Math.round(q.bw*s)}
+        else if(isLine(o)){if(o.kind!=='v')o.w=Math.max(12,Math.round(q.w*s));if(o.kind!=='h')o.h=Math.max(12,Math.round(q.h*s))}
+        else{o.w=Math.round(q.w*s);o.h=Math.round(q.h*s)}
+        if(q.folder===pf){o.x=Math.round(ax+(q.x-ax)*s);o.y=Math.round(ay+(q.y-ay)*s)}}}}
   else if(isLine(im)){im.x=b.x;im.y=b.y;if(dir==='e')im.w=Math.max(12,Math.round(b.w+dx));if(dir==='w'){im.w=Math.max(12,Math.round(b.w-dx));im.x=Math.round(b.x+b.w-im.w)}
     if(dir==='s')im.h=Math.max(12,Math.round(b.h+dy));if(dir==='n'){im.h=Math.max(12,Math.round(b.h-dy));im.y=Math.round(b.y+b.h-im.h)}}
   else if(isText(im)){if(!im.wrap||(dir!=='e'&&dir!=='w'))return;const bw=Math.max(40,Math.round(b.bw+(dir==='e'?dx:-dx)));
@@ -1146,7 +1174,7 @@ function moveDrag(e){const d=drag;
   if(d.k==='img'){const im=img(d.id),f=folderAt(e.clientX,e.clientY),c=f?f.id:null;setOver(c);
     const fo=f?forg(f):{x:0,y:0},a={x:d.bx-fo.x,y:d.by-fo.y,w:im.w,h:im.h};
     if(pushOn())for(const s of inC(c))if(s.id!==d.id&&!pinned(s)){const r=ratio(a,s);if(r>0&&r<HEAVY)pushAway(a,s,f?4:0,f?fh(f):0)}
-    render({skip:d.id,extra:f?{c,...a}:null})}
+    moveOthers(d);render({skip:d.id,extra:f?{c,...a}:null})}
   else{const f=fol(d.id),a={x:d.bx,y:d.by,w:f.w,h:f.h};
     if(pushOn())for(const s of [...bF().filter(x=>x!==f),...inC(null)]){if(pinned(s))continue;const r=ratio(a,s);if(r>0&&r<HEAVY)pushAway(a,s,0,0)}
     render({skip:d.id})}}
@@ -1157,7 +1185,12 @@ function tidyPreview(d,e){
       d.rect={x:d.bx,y:sf.y-im.h/2-1,w:im.w,h:im.h}}
     else{setOver(f&&f.id);im.folder=f?f.id:null;const fo=f?forg(f):{x:0,y:0};d.rect={x:d.bx-fo.x,y:d.by-fo.y,w:im.w,h:im.h}}}
   else d.rect={x:d.bx,y:d.by,w:d.snap[d.id].w,h:d.snap[d.id].h};
-  tidy(o=>o.id===d.id?{...d.rect,drag:true}:(d.snap[o.id]||o))}
+  const s0=d.snap[d.id],same=d.k==='img'&&s0&&(img(d.id).folder||null)===s0.folder,ox=same?d.rect.x-s0.x:0,oy=same?d.rect.y-s0.y:0,oth=new Set(same?d.others||[]:[]);
+  tidy(o=>o.id===d.id?{...d.rect,drag:true}:oth.has(o.id)&&d.snap[o.id].folder===s0.folder?{...d.snap[o.id],x:d.snap[o.id].x+ox,y:d.snap[o.id].y+oy,drag:true}:(d.snap[o.id]||o))}
+/* the rest of the selection follows the dragged item by the same offset (each stays in its own folder) */
+function moveOthers(d,fin){if(!d.others||!d.others.length)return;const dx=d.bx-d.bx0,dy=d.by-d.by0;
+  for(const id of d.others){const o=img(id),q=d.snap[id];if(!o||!q)continue;o.folder=q.folder;const f=q.folder?fol(q.folder):null;
+    o.x=Math.round(q.x+dx);o.y=Math.round(q.y+dy);if(fin){o.x=Math.max(f?4:0,o.x);o.y=Math.max(f?fh(f):0,o.y);o.z=++S.zc}}}
 function endDrag(d,e){setOver(null);d.el.classList.remove('dragging');
   if(d.fl||(d.k==='frz'&&isFl(fol(d.id)))){const f=fol(d.id),q=clampFl(f);d.el.classList.remove('noanim');
     if(q.x!==f.x||q.y!==f.y){f.x=q.x;f.y=q.y;d.el.classList.add('spring');setTimeout(()=>d.el.classList.remove('spring'),480)}render();save();commit(d.before);return}
@@ -1168,7 +1201,8 @@ function endDrag(d,e){setOver(null);d.el.classList.remove('dragging');
   else if(d.k==='folder'){const f=fol(d.id);f.x=Math.max(0,Math.round(d.bx));f.y=Math.max(0,Math.round(d.by));f.z=++S.zc}
   else{const im=img(d.id),t=folderAt(e.clientX,e.clientY),c=t?t.id:null;noAnim=c!==d.snap[d.id].folder;
     const to=t?forg(t):{x:0,y:0};im.folder=c;im.x=Math.round(d.bx-to.x);im.y=Math.round(d.by-to.y);im.z=++S.zc;
-    if(t){im.x=Math.max(4,im.x);im.y=Math.max(fh(t),im.y)}else{im.x=Math.max(0,im.x);im.y=Math.max(0,im.y)}}
+    if(t){im.x=Math.max(4,im.x);im.y=Math.max(fh(t),im.y)}else{im.x=Math.max(0,im.x);im.y=Math.max(0,im.y)}
+    moveOthers(d,true)}
   if(noAnim)d.el.classList.add('noanim');render();if(noAnim){void d.el.offsetWidth;d.el.classList.remove('noanim')}save();commit(d.before)}
 let pendMove=null,raf=0;
 function flushMove(){if(raf){cancelAnimationFrame(raf);raf=0}if(drag&&drag.on&&pendMove)moveDrag(pendMove);pendMove=null}
@@ -1183,6 +1217,7 @@ function pointerEnd(e){if(!drag)return;flushMove();const d=drag;drag=null;
   else if(!EDIT&&o&&o.href){const u=hrefOf(o.href);if(u)window.open(u,'_blank','noopener')}
   else if(!EDIT&&o&&o.spoil&&!spoilSeen.has(o.id)){spoilSeen.add(o.id);d.el.classList.add('shown')}
   else if(!EDIT&&o&&isPic(o)&&!(d.touch&&selId!==d.id))openInfo(d.id);
+  else if(EDIT&&d.mod&&img(d.id))selectItem(d.id,true);
   else select(d.id)}
 document.addEventListener('pointerup',pointerEnd);
 document.addEventListener('pointercancel',pointerEnd);
@@ -1209,6 +1244,9 @@ function closeMenu(){menu.classList.remove('show');menuOpen=false}
 wrap.addEventListener('contextmenu',e=>{if(typing(e.target))return;e.preventDefault();
   const ie=e.target.closest('.img'),cx=e.clientX,cy=e.clientY;
   if(ie){const id=ie.dataset.id,o=img(id);
+    if(EDIT&&multi.size>1&&multi.has(id)){const n=multi.size,anyG=[...multi].some(x=>img(x)&&img(x).g);
+      openMenu(cx,cy,[['建立群組（Ctrl+G）',groupSel],...(anyG?[['取消群組（Ctrl+Shift+G）',ungroupSel]]:[]),'-',[`刪除所選（${n} 個）`,()=>delMany([...multi])]]);return}
+    if(EDIT&&o&&o.g){openMenu(cx,cy,[['選取整個群組',()=>selectItem(id)],['取消群組',()=>{selectItem(id);ungroupSel()}],'-',['刪除這個物件',()=>delImg(id)]]);return}
     if(isText(o)){if(EDIT)openMenu(cx,cy,[['編輯文字',()=>startEdit(id)],'-',['刪除',()=>delImg(id)]]);return}
     if(isLine(o)){if(EDIT)openMenu(cx,cy,[['線條樣式…',()=>select(id)],'-',['刪除',()=>delImg(id)]]);return}
     const items=EDIT?[['複製圖片',()=>copyImg(id)],['圖片資訊',()=>openInfo(id)],'-',[(o.round?'✓ ':'')+'圓形（頭像）',()=>flag(id,'round')],[(o.cut?'✓ ':'')+'透明背景（去背圖）',()=>flag(id,'cut')],[(o.spoil?'✓ ':'')+'暴雷內容（模糊遮蔽）',()=>flag(id,'spoil')],'-',['刪除',()=>delImg(id)]]:[['圖片資訊',()=>openInfo(id)]];
@@ -1354,6 +1392,20 @@ for(const [id,key,f] of [['#lsw','sw',v=>v],['#lop','op',v=>v/100]]){const r=$(i
   r.addEventListener('change',()=>{commit(lbBefore);lbBefore=null})}
 wrap.addEventListener('scroll',()=>{if(lbar.classList.contains('show'))syncLbar()},{passive:true});
 
+/* ---------- lasso: drag on empty space to select several items (Ctrl/Shift adds to the selection) ---------- */
+const mqEl=document.createElement('div');mqEl.id='marq';document.body.appendChild(mqEl);let mq=null;
+wrap.addEventListener('pointerdown',e=>{if(!EDIT||e.button!==0||e.pointerType==='touch'||drag||editId||e.target.closest('.img,.fhead,.lk,.fe,.pal,.fcol'))return;
+  mq={sx:e.clientX,sy:e.clientY,add:e.ctrlKey||e.metaKey||e.shiftKey,base:new Set(multi),on:false}});
+document.addEventListener('pointermove',e=>{if(!mq)return;if(!mq.on){if(Math.hypot(e.clientX-mq.sx,e.clientY-mq.sy)<5)return;mq.on=true;closeMenu()}
+  const l=Math.min(mq.sx,e.clientX),t=Math.min(mq.sy,e.clientY),r=Math.max(mq.sx,e.clientX),b=Math.max(mq.sy,e.clientY);
+  Object.assign(mqEl.style,{display:'block',left:l+'px',top:t+'px',width:(r-l)+'px',height:(b-t)+'px'});
+  const hit=new Set(mq.add?mq.base:[]);
+  for(const im of S.images){const el=els[im.id];if(!el||!el.isConnected||el.offsetParent===null)continue;const q=el.getBoundingClientRect();
+    if(q.right>l&&q.left<r&&q.bottom>t&&q.top<b)groupIds(im.id).forEach(x=>hit.add(x))}
+  multi.clear();hit.forEach(x=>multi.add(x));selId=[...multi][0]||null;render()});
+document.addEventListener('pointerup',()=>{if(!mq)return;if(mq.on){mqEl.style.display='none';justDragged=true;setTimeout(()=>justDragged=false,60);
+  if(multi.size>1)toast(`已選取 ${multi.size} 個（Ctrl+G 建立群組）`)}mq=null});
+
 /* ---------- top-left toolbar ---------- */
 /* drag it by the dotted grip: anywhere left-right, up-down only within the top sixth of the screen; remembered per browser */
 const tools=$('#tools');let tlPos=null,tlDrag=null;try{tlPos=JSON.parse(localStorage.getItem('artwall-tools')||'null')}catch(e){}
@@ -1408,7 +1460,8 @@ document.addEventListener('keydown',e=>{const open=info.classList.contains('show
   if(mod&&k==='y'){e.preventDefault();redo();return}
   if(!EDIT)return;
   if(mod&&k==='c'){const id=open?infoId:(hoverId||selId);if(id&&isPic(img(id))){e.preventDefault();copyImg(id)}return}
-  if((e.key==='Delete'||e.key==='Backspace')&&selId&&!open){e.preventDefault();delImg(selId)}});
+  if(mod&&k==='g'){e.preventDefault();e.shiftKey?ungroupSel():groupSel();return}
+  if((e.key==='Delete'||e.key==='Backspace')&&selId&&!open){e.preventDefault();if(multi.size>1)delMany([...multi]);else delImg(selId)}});
 $('#bt').onclick=()=>{const b=snap();if(S.mode==='tidy')S.mode='free';else tidy();render();save();commit(b)};
 /* eye button: preview the public page (desktop or phone frame) in an overlay */
 const pv=$('#pv'),pvf=$('#pvf');let pvMode='desk';
