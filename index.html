@@ -545,33 +545,50 @@ function pushAway(a,s,minX,minY){
   else s.x=Math.max(minX,Math.round(s.x+dx))}
 
 /* ---------- tidy layout (rows are remembered) ---------- */
-function clusterRows(entries){
-  const sorted=[...entries].sort((a,b)=>(a.y+a.h/2)-(b.y+b.h/2)),rows=[];
-  for(const e of sorted){let best=null,bo=0;
-    for(const r of rows){const o=Math.min(e.y+e.h,r.y+r.h)-Math.max(e.y,r.y),c=e.y+e.h/2;
-      /* the item being dragged only joins a row when its centre is in the row's middle band; otherwise it opens a new row */
-      if(e.drag?(c>r.y+r.h*.2&&c<r.y+r.h*.8&&o>bo):(o>=.5*Math.min(e.h,r.h)&&o>bo)){bo=o;best=r}}
-    if(best){best.items.push(e);const bot=Math.max(best.y+best.h,e.y+e.h);best.y=Math.min(best.y,e.y);best.h=bot-best.y}
-    else rows.push({y:e.y,h:e.h,items:[e]})}
+/* Rows ("bands") and columns.
+   Two items are in the same row when they overlap vertically by at least half of the smaller one; this is transitive,
+   so a tall picture next to a stack of short items (title, rule, subtitle) pulls the whole stack into its row.
+   Inside a row, items that sit above one another (overlapping horizontally, not vertically) form a column.
+   The item being dragged joins a row only when its centre lies in the middle band of something in it (or the other way
+   round), so it can still be dropped between rows to open a new one. */
+function clusterRows(entries){const n=entries.length,par=entries.map((_,i)=>i),find=i=>par[i]===i?i:(par[i]=find(par[i]));
+  const mid=(a,b)=>{const c=a.y+a.h/2;return c>b.y+b.h*.2&&c<b.y+b.h*.8};
+  const link=(a,b)=>{const ov=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);if(ov<=0)return false;
+    if(a.drag||b.drag)return mid(a,b)||mid(b,a);return ov>=.5*Math.min(a.h,b.h)};
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(find(i)!==find(j)&&link(entries[i],entries[j]))par[find(i)]=find(j);
+  const groups={};entries.forEach((e,i)=>{(groups[find(i)]||(groups[find(i)]=[])).push(e)});
+  const rows=Object.values(groups).map(items=>{const y=Math.min(...items.map(e=>e.y)),bot=Math.max(...items.map(e=>e.y+e.h));
+    const cols=[];
+    for(const e of [...items].sort((a,b)=>(a.x+a.w/2)-(b.x+b.w/2))){
+      const col=cols.find(c=>c.some(o=>Math.min(o.x+o.w,e.x+e.w)-Math.max(o.x,e.x)>=.3*Math.min(o.w,e.w))&&
+        c.every(o=>Math.min(o.y+o.h,e.y+e.h)-Math.max(o.y,e.y)<.3*Math.min(o.h,e.h)));
+      if(col)col.push(e);else cols.push([e])}
+    for(const c of cols)c.sort((a,b)=>(a.y+a.h/2)-(b.y+b.h/2));
+    cols.sort((a,b)=>Math.min(...a.map(e=>e.x+e.w/2))-Math.min(...b.map(e=>e.x+e.w/2)));
+    return{y,h:bot-y,cols,items:cols.flat()}});
   rows.sort((a,b)=>(a.y+a.h/2)-(b.y+b.h/2));
-  for(const r of rows)r.items.sort((a,b)=>(a.x+a.w/2)-(b.x+b.w/2));
   return rows}
+const setRC=(it,row,col,sub)=>{it.row=row;it.col=col;it.sub=sub};
 function assignRows(R){
-  const blocks=clusterRows(inC(null).filter(i=>!lpin(i)).map(it=>({it,...R(it)}))).map(r=>({cy:r.y+r.h/2,items:r.items.map(e=>e.it)}));
+  const blocks=clusterRows(inC(null).filter(i=>!lpin(i)).map(it=>({it,...R(it)}))).map(r=>({cy:r.y+r.h/2,cols:r.cols.map(c=>c.map(e=>e.it))}));
   for(const f of bF()){const q=R(f);blocks.push(lall(f)?{cy:q.y+q.h/2,lk:f}:{cy:q.y+Math.min(q.h,80)/2,f})}
   /* locked items keep their spot, but they take part in the ordering, so a row dropped below a locked title really goes below it */
   for(const it of inC(null).filter(lpin)){const q=R(it);blocks.push({cy:q.y+q.h/2,lk:it})}
   blocks.sort((a,b)=>a.cy-b.cy);
-  blocks.forEach((b,i)=>{if(b.lk)b.lk.row=i;else if(b.f)b.f.row=i;else b.items.forEach((it,j)=>{it.row=i;it.col=j})});
-  for(const f of S.folders)clusterRows(inC(f.id).filter(i=>!lpin(i)).map(it=>({it,...R(it)}))).forEach((r,i)=>r.items.forEach((e,j)=>{e.it.row=i;e.it.col=j}))}
+  blocks.forEach((b,i)=>{if(b.lk)b.lk.row=i;else if(b.f)b.f.row=i;else b.cols.forEach((c,j)=>c.forEach((it,k)=>setRC(it,i,j,k)))});
+  for(const f of S.folders)clusterRows(inC(f.id).filter(i=>!lpin(i)).map(it=>({it,...R(it)}))).forEach((r,i)=>r.cols.forEach((c,j)=>c.forEach((e,k)=>setRC(e.it,i,j,k))))}
 function scaleItem(it,s){it.w=Math.round(it.w*s);it.h=Math.round(it.h*s);if(isText(it)){it.size*=s;it.sw*=s}}
 const VA={top:0,middle:.5,bottom:1};
 const vaOf=it=>it.va||(isText(it)?'bottom':isLine(it)?'middle':'top');
 /* obs = locked rects in the same container; flowing items step around them */
 const hitAny=(obs,x,y,w,h)=>obs.find(o=>x<o.x+o.w+GAP&&x+w+GAP>o.x&&y<o.y+o.h+GAP&&y+h+GAP>o.y);
-function layRow(list,x0,y0,maxW,obs){obs=obs||[];let x=x0,y=y0,rowH=0,line=[];const lines=[];
+const SGAP=8; /* gap between items stacked in a column */
+function layRow(items,x0,y0,maxW,obs){obs=obs||[];let x=x0,y=y0,rowH=0,line=[];const lines=[];
+  const list=[];for(const it of items){const last=list[list.length-1];
+    if(last&&last.m&&it.col!=null&&last.col===it.col)last.m.push(it);else if(last&&!last.m&&it.col!=null&&last.col===it.col)list[list.length-1]={col:it.col,va:'top',m:[last,it]};else list.push(it)}
+  for(const c of list)if(c.m){c.w=Math.max(...c.m.map(o=>o.w));c.h=c.m.reduce((t,o)=>t+o.h,0)+SGAP*(c.m.length-1)}
   const wrapLine=()=>{lines.push({y,h:rowH,items:line});y+=rowH+GAP;x=x0;rowH=0;line=[]};
-  for(const it of list){if(it.w>maxW)scaleItem(it,maxW/it.w);
+  for(const it of list){if(it.w>maxW&&!it.m)scaleItem(it,maxW/it.w);
     for(let g=0;g<300;g++){
       if(x>x0&&x+it.w>x0+maxW)wrapLine();
       const hit=hitAny(obs,x,y,it.w,it.h);if(!hit)break;
@@ -579,10 +596,11 @@ function layRow(list,x0,y0,maxW,obs){obs=obs||[];let x=x0,y=y0,rowH=0,line=[];co
       if(nx+it.w<=x0+maxW)x=nx;else if(line.length)wrapLine();else{y=hit.y+hit.h+GAP;x=x0}}
     it.x=x;line.push(it);x+=it.w+GAP;rowH=Math.max(rowH,it.h)}
   if(line.length)lines.push({y,h:rowH,items:line});
-  for(const L of lines)for(const it of L.items)it.y=Math.round(L.y+(L.h-it.h)*VA[vaOf(it)]);
+  for(const L of lines)for(const it of L.items){it.y=Math.round(L.y+(L.h-it.h)*VA[vaOf(it)]);
+    if(it.m){let yy=it.y;for(const o of it.m){o.x=it.x;o.y=yy;yy+=o.h+SGAP}}}
   return y+rowH}
 function groupRows(items){const m={};for(const it of items){const k=it.row??1e6;(m[k]||(m[k]=[])).push(it)}
-  return Object.keys(m).sort((a,b)=>a-b).map(k=>m[k].sort((a,c)=>(a.col??0)-(c.col??0)))}
+  return Object.keys(m).sort((a,b)=>a-b).map(k=>m[k].sort((a,c)=>(a.col??0)-(c.col??0)||(a.sub??0)-(c.sub??0)))}
 let strips=null; /* phone tidy only: one sideways-scrolling strip per row */
 function layoutRows(){const maxW=Math.max(120,wrap.clientWidth-2*PAD),mob=isMobile();strips=mob?[]:null;
   const bObs=[...inC(null).filter(lpin),...bF().filter(lall)];
