@@ -47,6 +47,20 @@ html,body{margin:0;height:100%;background:var(--bgc,var(--bg));color:var(--ui);f
 .h.n{left:50%;top:-6px;margin-left:-5px;cursor:ns-resize}.h.s{left:50%;bottom:-6px;margin-left:-5px;cursor:ns-resize}
 .h.w{top:50%;left:-6px;margin-top:-5px;cursor:ew-resize}.h.e{top:50%;right:-6px;margin-top:-5px;cursor:ew-resize}
 
+/* line items */
+.img.line{box-shadow:none;border-radius:0;background:transparent}
+.img.line::after{display:none}
+.img.line .ln{position:absolute;pointer-events:none}
+.img.line:not(.sel):hover{outline:1px dashed rgba(255,255,255,.3);outline-offset:2px}
+.img.line.sel{outline:1.5px dashed rgba(255,255,255,.55);outline-offset:2px}
+.img.line.lh .h.n,.img.line.lh .h.s,.img.line.lh .h.nw,.img.line.lh .h.ne,.img.line.lh .h.sw,.img.line.lh .h.se,
+.img.line.lv .h.e,.img.line.lv .h.w,.img.line.lv .h.nw,.img.line.lv .h.ne,.img.line.lv .h.sw,.img.line.lv .h.se{display:none!important}
+#lbar{position:fixed;display:none;align-items:center;gap:6px;padding:6px 10px;background:rgba(40,40,44,.9);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:10px;z-index:300000;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#lbar.show{display:flex}
+#lbar button{border:0;border-radius:6px;padding:0 7px;height:24px;color:var(--ui2);font-size:12px}
+#lbar button.on{background:rgba(255,255,255,.14);color:var(--hi)}
+#lbar input[type=range]{width:74px;accent-color:var(--ui)}
+#lbar .sws{display:flex;gap:4px}
 /* text items */
 .txt{box-shadow:none;border-radius:3px}
 .txt::after{display:none}
@@ -208,7 +222,7 @@ body.grad .folder{background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(2
   box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.03)}
 body.grad .folder.over{background:rgba(255,255,255,.09)}
 body.grad .img:not(.txt){box-shadow:0 14px 34px rgba(0,0,0,.42)}
-#bgp{position:fixed;display:none;width:250px;padding:12px 14px;background:rgba(40,40,44,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:12px;z-index:300000;box-shadow:0 10px 28px rgba(0,0,0,.45);font-size:13px;color:var(--ui2)}
+#bgp{position:fixed;display:none;width:280px;padding:12px 14px;background:rgba(40,40,44,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:12px;z-index:300000;box-shadow:0 10px 28px rgba(0,0,0,.45);font-size:13px;color:var(--ui2)}
 #bgp.show{display:block}
 #bgp .seg{display:flex;gap:4px;margin-bottom:10px}
 #bgp .seg button{flex:1;border:0;border-radius:6px;padding:4px 0;color:var(--ui2)}
@@ -226,6 +240,20 @@ body.grad .img:not(.txt){box-shadow:0 14px 34px rgba(0,0,0,.42)}
 #bgp input[type=range]{flex:1;accent-color:var(--ui)}
 #bgp .hue{-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(0,45%,32%),hsl(60,45%,32%),hsl(120,45%,32%),hsl(180,45%,32%),hsl(240,45%,32%),hsl(300,45%,32%),hsl(360,45%,32%))}
 #bgp .off{opacity:.45}
+#bgp .note{font-size:12px;color:var(--ui2);margin:6px 0 2px;line-height:1.5}
+#bgp .sws{max-width:100%}
+#bgp input.lum{-webkit-appearance:none;appearance:none;height:8px;border-radius:4px}
+#bgp .tog{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px;color:var(--ui);cursor:pointer}
+#bgp .tog input{display:none}
+#bgp .tog span{width:auto}
+#bgp .tog i{width:36px;height:20px;border-radius:10px;background:rgba(255,255,255,.18);position:relative;transition:background .15s}
+#bgp .tog i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#ddd;transition:left .15s}
+#bgp .tog input:checked+i{background:#7f8cff}
+#bgp .tog input:checked+i::after{left:18px}
+#bgp .fpick{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}
+#bgp .fpick button{border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:2px 10px 2px 8px;font-size:12px;color:var(--ui2);display:flex;align-items:center;gap:5px}
+#bgp .fpick button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,transparent);border:1px solid rgba(255,255,255,.2)}
+#bgp .fpick button.on{color:var(--hi);background:rgba(255,255,255,.12)}
 
 /* preview (eye button) */
 body.view #bv{display:none}
@@ -309,7 +337,7 @@ body.mob #bt{display:none!important}
 </div><iframe id="pvf" title="預覽"></iframe></div>
 <div id="fnav"></div>
 
-<div id="tools"><button data-t="img" title="上傳圖片"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="5.7" cy="6.5" r="1.2"/><path d="m3 12 3.5-3.5 2.5 2.5 2-2 2 2"/></svg></button><button data-t="text" title="新增文字"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4V2.8h10V4M8 2.8v10.4M6 13.2h4"/></svg></button><button data-t="link" title="新增連結"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.7.7M9.2 6.8a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.7-.7"/></svg></button><button data-t="folder" title="建立資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H8L6.5 3.5H3A1 1 0 0 0 2 4.5z"/><path d="M8 7.5v3.5M6.25 9.25h3.5"/></svg></button><button data-t="float" title="新增浮動視窗（左下角）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><rect x="3.8" y="7.5" width="4.5" height="4.2" rx=".8"/></svg></button><button data-t="bg" title="背景設定"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2a5.8 5.8 0 0 0 0 11.6z" fill="currentColor"/></svg></button><i class="sep"></i><button data-t="save" title="儲存（Ctrl+S）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h8.2L13.5 4.8V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M5 2.5v3.5h5V2.5M5 13.5V9.5h6v4"/></svg></button><button data-t="saveas" title="另存到其他資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h6L11 4.5V7M2 3.5v9a1 1 0 0 0 1 1h4.5"/><path d="M5 2.5v3h4v-3"/><path d="M12 9v5M9.5 11.5 12 14l2.5-2.5"/></svg></button><button data-t="open" title="讀取存檔資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 0 0 1 1h9.3a1 1 0 0 0 1-.8l1.2-5A.8.8 0 0 0 13.7 6H5.4a1 1 0 0 0-1 .8L3 12.5"/><path d="M2 4.5a1 1 0 0 1 1-1h3.5L8 5h4a1 1 0 0 1 1 1"/></svg></button><i class="sep"></i><button data-t="help" title="使用說明"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.8" r=".5" fill="currentColor"/></svg></button></div>
+<div id="tools"><button data-t="img" title="上傳圖片"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="5.7" cy="6.5" r="1.2"/><path d="m3 12 3.5-3.5 2.5 2.5 2-2 2 2"/></svg></button><button data-t="text" title="新增文字"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4V2.8h10V4M8 2.8v10.4M6 13.2h4"/></svg></button><button data-t="link" title="新增連結"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.7.7M9.2 6.8a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.7-.7"/></svg></button><button data-t="line" title="新增線條（橫線／直線／框線）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 5h12M5.5 8.5v5M2 11h3.5"/><rect x="8" y="8.5" width="6" height="5" rx=".5"/></svg></button><button data-t="folder" title="建立資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H8L6.5 3.5H3A1 1 0 0 0 2 4.5z"/><path d="M8 7.5v3.5M6.25 9.25h3.5"/></svg></button><button data-t="float" title="新增浮動視窗（左下角）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><rect x="3.8" y="7.5" width="4.5" height="4.2" rx=".8"/></svg></button><button data-t="bg" title="背景設定"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2a5.8 5.8 0 0 0 0 11.6z" fill="currentColor"/></svg></button><i class="sep"></i><button data-t="save" title="儲存（Ctrl+S）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h8.2L13.5 4.8V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M5 2.5v3.5h5V2.5M5 13.5V9.5h6v4"/></svg></button><button data-t="saveas" title="另存到其他資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h6L11 4.5V7M2 3.5v9a1 1 0 0 0 1 1h4.5"/><path d="M5 2.5v3h4v-3"/><path d="M12 9v5M9.5 11.5 12 14l2.5-2.5"/></svg></button><button data-t="open" title="讀取存檔資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 0 0 1 1h9.3a1 1 0 0 0 1-.8l1.2-5A.8.8 0 0 0 13.7 6H5.4a1 1 0 0 0-1 .8L3 12.5"/><path d="M2 4.5a1 1 0 0 1 1-1h3.5L8 5h4a1 1 0 0 1 1 1"/></svg></button><i class="sep"></i><button data-t="help" title="使用說明"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.8" r=".5" fill="currentColor"/></svg></button></div>
 <div id="bar">
   <button id="bn" title="資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 4h8M6 8h8M6 12h8"/><circle cx="2.8" cy="4" r=".9" fill="currentColor"/><circle cx="2.8" cy="8" r=".9" fill="currentColor"/><circle cx="2.8" cy="12" r=".9" fill="currentColor"/></svg></button>
   <button id="bv" title="預覽上架後的樣子"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg></button>
@@ -417,6 +445,10 @@ body.mob #bt{display:none!important}
 <li>Ctrl+S 儲存 ／ Ctrl+Z 復原 ／ Ctrl+Shift+Z 或 Ctrl+Y 重做 ／ Ctrl+V 貼上圖片 ／ Ctrl+C 複製滑鼠下的圖片 ／ Delete 刪除選取的東西 ／ Esc 關閉視窗、結束編輯</li>
 </ul></details>
 </div></div>
+<div id="lbar"><button data-k="h" title="橫線">橫</button><button data-k="v" title="直線">直</button><button data-k="box" title="框線">框</button><i class="sep"></i>
+<span class="ic" title="粗細"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 4h12" stroke="currentColor" stroke-width="1"/><path d="M2 8h12" stroke="currentColor" stroke-width="2"/><path d="M2 12.5h12" stroke="currentColor" stroke-width="3"/></svg></span><input type="range" id="lsw" min="1" max="24" step="1" title="粗細"><i class="sep"></i>
+<span class="sws" id="lgr"></span><i class="sep"></i>
+<span class="ic" title="透明度"><svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></span><input type="range" id="lop" min="5" max="100" step="5" title="透明度"></div>
 <div id="menu"></div>
 <div id="info"><div class="card">
   <div class="stage"><img id="iimg" alt=""><div class="spo"><span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.7 9.7 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.2 6.6C4.1 8 2.6 10 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.6 4.8-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span></div>
@@ -468,7 +500,7 @@ let S={mode:'free',images:[],folders:[],zc:1,v2:1};
 const els={},urls={},blobs={},thumbs={},thumbBlobs={},stripEls={};
 let db=null,drag=null,justDragged=false,hoverId=null,selId=null,editId=null,editBefore=null,lastX=innerWidth/2,lastY=160,pending=null,menuOpen=false,wasEditing=false,infoId=null,downX=0,downY=0;
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const isText=o=>!!o&&o.type==='text';
+const isText=o=>!!o&&o.type==='text',isLine=o=>!!o&&o.type==='line',isPic=o=>!!o&&!o.type;
 const isMobile=()=>wrap.clientWidth<700;
 const pushOn=()=>!EDIT; /* items push each other aside only on the public page */
 /* locks keep your desktop arrangement; on phones everything is re-flowed into rows (locks still block dragging) */
@@ -543,7 +575,7 @@ function assignRows(R){
   for(const f of S.folders)clusterRows(inC(f.id).filter(i=>!lpin(i)).map(it=>({it,...R(it)}))).forEach((r,i)=>r.items.forEach((e,j)=>{e.it.row=i;e.it.col=j}))}
 function scaleItem(it,s){it.w=Math.round(it.w*s);it.h=Math.round(it.h*s);if(isText(it)){it.size*=s;it.sw*=s}}
 const VA={top:0,middle:.5,bottom:1};
-const vaOf=it=>it.va||(isText(it)?'bottom':'top');
+const vaOf=it=>it.va||(isText(it)?'bottom':isLine(it)?'middle':'top');
 /* obs = locked rects in the same container; flowing items step around them */
 const hitAny=(obs,x,y,w,h)=>obs.find(o=>x<o.x+o.w+GAP&&x+w+GAP>o.x&&y<o.y+o.h+GAP&&y+h+GAP>o.y);
 function layRow(list,x0,y0,maxW,obs){obs=obs||[];let x=x0,y=y0,rowH=0,line=[];const lines=[];
@@ -596,7 +628,7 @@ function fitFolders(skip,extra){
     if(extra&&extra.c===f.id){r=Math.max(r,extra.x+extra.w+FPAD);b=Math.max(b,extra.y+extra.h+FPAD)}
     f.w=Math.round(Math.min(maxW,r+(pd.r||0)));f.h=Math.round(Math.min(maxH,b+(pd.b||0)))}}
 function glassFlags(){const g=new Set();if(S.mode==='tidy')return g;const groups=[[...bF(),...inC(null)]];for(const f of S.folders)groups.push(inC(f.id));
-  for(const list of groups)for(const a of list){if(isText(a))continue;for(const b of list)if(a!==b&&(a.z||0)>(b.z||0)&&inter(a,b)>0){g.add(a.id);break}}
+  for(const list of groups)for(const a of list){if(!isPic(a))continue;for(const b of list)if(a!==b&&(a.z||0)>(b.z||0)&&inter(a,b)>0){g.add(a.id);break}}
   return g}
 
 /* ---------- render ---------- */
@@ -620,6 +652,11 @@ function paint(im,el,oy=0){
     if(!el.classList.contains('dragging')){el.style.left=im.x+'px';el.style.top=(im.y-oy)+'px'}
     const mk=[im.text,im.size,im.font,im.bold,im.wrap,im.bw,im.align,fo,open,im.fl,im.icon,ed].join('|');
     if(el._mk!==mk){el.style.width='';el.style.height='';if(el.offsetWidth){im.w=el.offsetWidth;im.h=el.offsetHeight;el._mk=mk}}}
+  else if(isLine(im)){setBox(el,oy?{x:im.x,y:im.y-oy,w:im.w,h:im.h}:im);const ln=el.firstChild,t=Math.max(1,im.sw||2);
+    el.classList.toggle('lh',im.kind==='h');el.classList.toggle('lv',im.kind==='v');el.classList.toggle('lbox',im.kind==='box');
+    ln.style.opacity=im.op??1;if(im.kind==='box')Object.assign(ln.style,{inset:'0',border:`${t}px solid ${GRAYS[im.color??3]}`,background:'none',width:'auto',height:'auto',margin:'0'});
+    else if(im.kind==='v')Object.assign(ln.style,{inset:'',border:'0',background:GRAYS[im.color??3],width:t+'px',height:'100%',left:'50%',top:'0',marginLeft:(-t/2)+'px',marginTop:'0'});
+    else Object.assign(ln.style,{inset:'',border:'0',background:GRAYS[im.color??3],height:t+'px',width:'100%',top:'50%',left:'0',marginTop:(-t/2)+'px',marginLeft:'0'})}
   else{setBox(el,oy?{x:im.x,y:im.y-oy,w:im.w,h:im.h}:im);const c=cropOf(im),cw=im.w/(c.r-c.l),ch=im.h/(c.b-c.t),k=cw+','+ch+','+c.l+','+c.t;
     if(el._ck!==k){el._ck=k;const pic=el.querySelector('.clip img');
       pic.style.width=cw+'px';pic.style.height=ch+'px';pic.style.left=(-c.l*cw)+'px';pic.style.top=(-c.t*ch)+'px'}}}
@@ -667,7 +704,7 @@ function render(o={}){
     if(!isText(im)){el.classList.toggle('round',!!im.round);el.classList.toggle('cut',!!im.cut);el.classList.toggle('spoil',!!im.spoil);el.classList.toggle('shown',spoilSeen.has(im.id))}}
   for(const id in els)if(!seen.has(id)){els[id].remove();delete els[id]}
   for(const k in stripEls)if(!liveS.has(k)){stripEls[k].remove();delete stripEls[k]}
-  sizeBoard();paintBg();updNav();if(editId)placeBar()}
+  sizeBoard();paintBg();updNav();if(editId)placeBar();syncLbar()}
 
 /* ---------- background ---------- */
 /* S.bg: 'solid' | 'grad'. A folder may carry tint {h,s,l,g,r,d}: hue / saturation / lightness of the outer colour,
@@ -715,7 +752,6 @@ function lensPlace(){const bx=-BGM-Math.round(wrap.scrollLeft*PARA),by=-BGM-Math
   const m=new DOMMatrix().translate((M.x+T.tx)/2,(M.y+T.ty)/2).rotate(Math.atan2(dy,dx)*57.2958).scale((len+D*.55)/D,.62).translate(-T.r,-T.r);
   T.el.style.transform=m.toString();T.cv.style.transform=m.inverse().translate(bx,by).toString()}
 const bgPos={};let bgRun=0,bgUntil=0,bgKey='',bgSc=BGS;
-const BASES=['#232325','#141416','#1c1f26','#1d2421','#2a2225','#28241d','#3a3a3e','#e8e4dd','#f4f2ee'];
 const baseC=()=>S.bgc||'#232325';let bgcApplied='';
 function paintBg(){if(bgcApplied!==baseC()){bgcApplied=baseC();document.documentElement.style.setProperty('--bgc',bgcApplied)}const on=S.bg==='grad';document.body.classList.toggle('grad',on);if(!on){bgKey='';return}
   bgUntil=performance.now()+400;if(!bgRun)bgRun=requestAnimationFrame(bgFrame)}
@@ -779,36 +815,62 @@ function bgFrame(now){bgRun=0;if(S.bg!=='grad')return;
 wrap.addEventListener('scroll',bgScroll,{passive:true});
 addEventListener('resize',()=>paintBg());
 const bgp=$('#bgp');let bgFid=null,bgBefore=null;
-function openBg(cx,cy,fid){closeMenu();bgFid=fid||null;bgBefore=snap();buildBgp();bgp.classList.add('show');
+function openBg(cx,cy,fid){closeMenu();bgFid=fid||null;bgTab=fid||S.bg==='grad'?'grad':'solid';bgBefore=snap();buildBgp();bgp.classList.add('show');
   bgp.style.left=Math.max(8,Math.min(cx,innerWidth-bgp.offsetWidth-8))+'px';bgp.style.top=Math.max(8,Math.min(cy,innerHeight-bgp.offsetHeight-8))+'px'}
 function closeBg(){if(!bgp.classList.contains('show'))return;bgp.classList.remove('show');commit(bgBefore);bgBefore=null;save()}
 const SLIDERS=[['h','色相',0,360,'hue'],['s','彩度',0,SMAX],['l','亮度',8,LMAX],['g','光暈',0,100],['r','範圍',50,220],['d','變形',0,100]];
+/* panel tabs: 純色底 = the page's base colour; 漸層底 = gradient on/off and each folder's glow (the base colour stays as set) */
+let bgTab='solid';
+const BASES=['#000000','#0e0e10','#18181b','#232325','#2e2e32','#3a3a3e','#55555a','#7a7a80',
+  '#15182a','#1c1f26','#1a2433','#102a2e','#13261d','#1d2421','#22261a','#2b2617',
+  '#2a2225','#2e1a22','#2a1630','#1f1a33','#3a2a24','#c9c4bb','#e8e4dd','#f4f2ee','#ffffff'];
+const hex2hsl=h=>{const n=parseInt(h.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
+  let H=0,S=0;if(d){S=d/(1-Math.abs(2*l-1));H=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return[Math.round(H),Math.round(S*100),Math.round(l*100)]};
+const hsl2hex=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+  return'#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')};
+function setBase(c){if(c==='#232325')delete S.bgc;else S.bgc=c;render();syncBgp()}
 function buildBgp(){bgp.innerHTML='';const f=bgFid&&fol(bgFid);
   const seg=document.createElement('div');seg.className='seg';
-  for(const [v,n] of [['solid','純色底'],['grad','漸層底']]){const b=document.createElement('button');b.textContent=n;b.dataset.bg=v;
-    b.onclick=()=>{S.bg=v;render();syncBgp()};seg.appendChild(b)}
+  for(const [v,n] of [['solid','純色底'],['grad','漸層底']]){const b=document.createElement('button');b.textContent=n;b.dataset.tab=v;
+    b.onclick=()=>{bgTab=v;buildBgp()};seg.appendChild(b)}
   bgp.appendChild(seg);
-  /* base colour (solid mode, and the base under the glow) */
-  const bt=document.createElement('div');bt.className='ttl';bt.textContent='底色';bgp.appendChild(bt);
-  const bs=document.createElement('div');bs.className='sws';
-  for(const c of BASES){const d=document.createElement('span');d.className='sw';d.style.background=c;d.dataset.base=c;d.onclick=()=>{S.bgc=c==='#232325'?undefined:c;if(!S.bgc)delete S.bgc;render();syncBgp()};bs.appendChild(d)}
-  const ci=document.createElement('input');ci.type='color';ci.title='自訂底色';ci.className='bgcol';ci.oninput=()=>{S.bgc=ci.value;render();syncBgp()};bs.appendChild(ci);
-  bgp.appendChild(bs);
-  if(!f){const p=document.createElement('div');p.textContent='點資料夾右上角的調色圖示，可設定該區域的顏色';bgp.appendChild(p);syncBgp();return}
-  const ttl=document.createElement('div');ttl.className='ttl';ttl.textContent='「'+f.name+'」區域顏色';bgp.appendChild(ttl);
+  if(bgTab==='solid'){
+    const bt=document.createElement('div');bt.className='ttl';bt.textContent='頁面底色';bgp.appendChild(bt);
+    const bs=document.createElement('div');bs.className='sws';
+    for(const c of BASES){const d=document.createElement('span');d.className='sw';d.style.background=c;d.dataset.base=c;d.title=c;d.onclick=()=>setBase(c);bs.appendChild(d)}
+    const ci=document.createElement('input');ci.type='color';ci.title='自訂底色';ci.className='bgcol';ci.oninput=()=>setBase(ci.value);bs.appendChild(ci);
+    bgp.appendChild(bs);
+    for(const [k,n,hi,cls] of [[0,'色相',360,'hue'],[1,'彩度',100,''],[2,'亮度',100,'lum']]){const lab=document.createElement('label');lab.innerHTML=`<span>${n}</span>`;const r=document.createElement('input');
+      r.type='range';r.min=0;r.max=hi;r.dataset.bk=k;if(cls)r.className=cls;
+      r.oninput=()=>{const v=hex2hsl(baseC());v[k]=+r.value;setBase(hsl2hex(...v))};lab.appendChild(r);bgp.appendChild(lab)}
+    const note=document.createElement('div');note.className='note';note.textContent=S.bg==='grad'?'目前漸層光暈開著，會疊在這個底色上。':'';bgp.appendChild(note);
+    syncBgp();return}
+  /* gradient tab */
+  const tg=document.createElement('label');tg.className='tog';tg.innerHTML='<span>漸層光暈</span>';const cb=document.createElement('input');cb.type='checkbox';cb.checked=S.bg==='grad';
+  cb.onchange=()=>{S.bg=cb.checked?'grad':'solid';render();buildBgp()};tg.appendChild(cb);const sl=document.createElement('i');tg.appendChild(sl);bgp.appendChild(tg);
+  if(S.bg!=='grad'){const p=document.createElement('div');p.className='note';p.textContent='打開後，可以為每個資料夾設定它底下的光暈顏色。';bgp.appendChild(p);syncBgp();return}
+  /* which folder's glow to edit */
+  const fl=document.createElement('div');fl.className='fpick';
+  for(const o of bF()){const b=document.createElement('button');b.textContent=o.name;b.classList.toggle('on',o===f);if(o.tint)b.style.setProperty('--dot',`hsl(${tv(o.tint,'h')},${tv(o.tint,'s')}%,${tv(o.tint,'l')+10}%)`);
+    b.onclick=()=>{bgFid=o.id;buildBgp()};fl.appendChild(b)}
+  bgp.appendChild(fl);
+  if(!f){const p=document.createElement('div');p.className='note';p.textContent='選一個資料夾來設定它的光暈。';bgp.appendChild(p);syncBgp();return}
+  const ttl=document.createElement('div');ttl.className='ttl';ttl.textContent='「'+f.name+'」光暈顏色';bgp.appendChild(ttl);
   const sws=document.createElement('div');sws.className='sws';
-  const none=document.createElement('span');none.className='sw none';none.title='原本的深灰底';none.onclick=()=>{delete f.tint;render();syncBgp()};sws.appendChild(none);
+  const none=document.createElement('span');none.className='sw none';none.title='沒有光暈';none.onclick=()=>{delete f.tint;render();syncBgp()};sws.appendChild(none);
   for(const [h,s,l] of TINTS){const d=document.createElement('span');d.className='sw';d.style.background=`radial-gradient(circle at 35% 35%,hsl(${h+26},${s*.5}%,${l+30}%),hsl(${h},${s}%,${l}%) 70%)`;d.dataset.t=[h,s,l].join(',');
-    d.onclick=()=>{f.tint={...TDEF,...(f.tint||{}),h,s,l};S.bg='grad';render();syncBgp()};sws.appendChild(d)}
+    d.onclick=()=>{f.tint={...TDEF,...(f.tint||{}),h,s,l};render();syncBgp()};sws.appendChild(d)}
   bgp.appendChild(sws);
   for(const [k,n,lo,hi,cls] of SLIDERS){const lab=document.createElement('label');lab.innerHTML=`<span>${n}</span>`;const r=document.createElement('input');
     r.type='range';r.min=lo;r.max=hi;r.dataset.k=k;if(cls)r.className=cls;
-    r.oninput=()=>{if(!f.tint)f.tint={...TDEF};f.tint[k]=k==='r'?+r.value/100:+r.value;S.bg='grad';render();syncBgp()};
+    r.oninput=()=>{if(!f.tint)f.tint={...TDEF};f.tint[k]=k==='r'?+r.value/100:+r.value;render();syncBgp()};
     lab.appendChild(r);bgp.appendChild(lab)}
   syncBgp()}
-function syncBgp(){bgp.querySelectorAll('[data-bg]').forEach(b=>b.classList.toggle('on',(S.bg||'solid')===b.dataset.bg));
+function syncBgp(){bgp.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',bgTab===b.dataset.tab));
   bgp.querySelectorAll('[data-base]').forEach(d=>d.classList.toggle('on',d.dataset.base===baseC()));const ci=bgp.querySelector('.bgcol');if(ci&&document.activeElement!==ci)ci.value=baseC();
-  const f=bgFid&&fol(bgFid);if(!f)return;const t=f.tint;
+  const hs=hex2hsl(baseC());bgp.querySelectorAll('input[data-bk]').forEach(r=>{if(document.activeElement!==r)r.value=hs[+r.dataset.bk]});
+  const lum=bgp.querySelector('input.lum');if(lum)lum.style.background=`linear-gradient(90deg,#000,hsl(${hs[0]},${hs[1]}%,50%),#fff)`;
+  const f=bgFid&&fol(bgFid);if(!f||bgTab!=='grad')return;const t=f.tint;
   bgp.querySelectorAll('.sw:not([data-base])').forEach(d=>d.classList.toggle('on',d.classList.contains('none')?!t:!!t&&d.dataset.t===[t.h,t.s,t.l].join(',')));
   bgp.querySelectorAll('input[data-k]').forEach(r=>{const k=r.dataset.k,v=k==='r'?Math.round(tv(t||{},'r')*100):tv(t||{},k);if(document.activeElement!==r)r.value=v;r.parentNode.classList.toggle('off',!t)})}
 document.addEventListener('pointerdown',e=>{if(bgp.classList.contains('show')&&!bgp.contains(e.target))closeBg()},true);
@@ -847,20 +909,21 @@ $('#bn').addEventListener('click',e=>{e.stopPropagation();fnav.classList.toggle(
 document.addEventListener('pointerdown',e=>{if(fnav.classList.contains('open')&&!fnav.contains(e.target)&&!$('#bn').contains(e.target))fnav.classList.remove('open')});
 
 /* ---------- elements ---------- */
-function mkItem(im){const id=im.id,el=document.createElement('div');el.className='img'+(isText(im)?' txt':'');el.dataset.id=id;
+function mkItem(im){const id=im.id,el=document.createElement('div');el.className='img'+(isText(im)?' txt':isLine(im)?' line':'');el.dataset.id=id;
+  if(isLine(im)){const ln=document.createElement('div');ln.className='ln';el.appendChild(ln)}
   if(isText(im)){const tx=document.createElement('div');tx.className='tx';el.appendChild(tx);
     tx.addEventListener('input',()=>{const o=img(id);if(o){o.text=tx.innerText.replace(/\n$/,'');if(S.mode==='tidy')tidy();render();save()}});
     const fb=document.createElement('div');fb.className='fb';fb.title='展開／收合';
     fb.innerHTML='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m4 6 4 4 4-4"/></svg>';
     fb.addEventListener('pointerdown',e=>e.stopPropagation());fb.addEventListener('dblclick',e=>e.stopPropagation());
     fb.addEventListener('click',e=>{e.stopPropagation();el.classList.toggle('open');el._mk=null;if(S.mode==='tidy')relayoutTidy();render()});el.appendChild(fb)}
-  else{const c=document.createElement('div');c.className='clip';const i=document.createElement('img');
+  else if(!isLine(im)){const c=document.createElement('div');c.className='clip';const i=document.createElement('img');
     i.decoding='async';if(EDIT)i.src=thumbs[id]||urls[id];else i.dataset.src=thumbs[id]||urls[id];i.alt='';i.draggable=false;c.appendChild(i);const sp=document.createElement('div');sp.className='spo';sp.innerHTML='<span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.7 9.7 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.2 6.6C4.1 8 2.6 10 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.6 4.8-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span>';c.appendChild(sp);el.appendChild(c)}
   if(EDIT)for(const d of DIRS){const h=document.createElement('div');h.className='h '+d;
     h.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.stopPropagation();drag={k:'irz',id,el,dir:d,sx:e.clientX,sy:e.clientY,on:false}});el.appendChild(h)}
   el.addEventListener('pointerdown',e=>{if(e.button!==0||editId===id)return;e.stopPropagation();const touch=e.pointerType==='touch';
     const k=pinned(img(id))||(touch&&selId!==id)?'tap':'img';drag={k,id,el,touch,sx:e.clientX,sy:e.clientY,on:false}});
-  el.addEventListener('dblclick',e=>{if(!EDIT)return;e.stopPropagation();isText(img(id))?startEdit(id):openInfo(id)});
+  el.addEventListener('dblclick',e=>{if(!EDIT)return;e.stopPropagation();const o=img(id);if(isText(o))startEdit(id);else if(isPic(o))openInfo(id)});
   addLock(el,id);
   el.addEventListener('pointerenter',()=>hoverId=id);
   el.addEventListener('pointerleave',()=>{if(hoverId===id)hoverId=null});
@@ -966,6 +1029,12 @@ async function addFiles(files,p){const list=[...files].filter(f=>f&&f.type&&f.ty
     if(f){im.x=Math.max(4,im.x);im.y=Math.max(fh(f),im.y)}
     S.images.push(im);ox+=w+GAP;op('blobs','readwrite',s=>s.put(b,id)).catch(()=>{})}
   if(S.mode==='tidy')tidy();render();save();commit(b0);makeThumbs()}
+/* lines: a horizontal rule, a vertical rule or a frame; they sit in rows like any other item */
+const LINE0={h:{w:320,h:14},v:{w:14,h:220},box:{w:260,h:180}};
+function newLine(p,kind){const b=snap(),c=p.c,f=c?fol(c):null;
+  const im={id:uid('l'),type:'line',kind,folder:c,x:Math.max(c?4:0,Math.round(p.x)),y:Math.max(c?fh(f):0,Math.round(p.y)),...LINE0[kind],z:++S.zc,sw:2,color:4,op:.9};
+  S.images.push(im);if(S.mode==='tidy')tidy();selId=im.id;render();save();commit(b)}
+function lineMenu(cx,cy,p){setTimeout(()=>openMenu(cx,cy,[['橫線',()=>newLine(p,'h')],['直線',()=>newLine(p,'v')],['框線',()=>newLine(p,'box')]]),0)}
 function newText(p,extra){const b=snap(),c=p.c;
   const im={id:uid('t'),type:'text',folder:c,x:Math.max(c?4:0,Math.round(p.x)),y:Math.max(c?fh(fol(c)):0,Math.round(p.y)),w:60,h:40,z:++S.zc,text:'文字',size:40,color:1,font:'sans',bold:false,sw:0,sc:6,hollow:false,op:1,...(extra||{})};
   S.images.push(im);if(S.mode==='tidy')tidy();render();save();commit(b);startEdit(im.id,true)}
@@ -1018,9 +1087,12 @@ function resizeMove(d,e){const im=img(d.id),b=d.b0,dx=e.clientX-d.sx,dy=e.client
   if(dir.length===2){const sx=dir.includes('e')?1:-1,sy=dir.includes('s')?1:-1;
     let s=Math.max(((b.w+sx*dx)/b.w+(b.h+sy*dy)/b.h)/2,24/Math.min(b.w,b.h));
     im.x=b.x;im.y=b.y;const h2=snapH(im,b.h*s,sy<0);s=h2/b.h;
-    if(isText(im)){im.size=Math.max(6,Math.min(600,b.size*s));im.sw=Math.round(b.sw*s*10)/10;if(im.wrap)im.bw=Math.round(b.bw*s);paint(im,d.el)}
+    if(isLine(im)){const ww=Math.max(12,Math.round(b.w+sx*dx)),hh=Math.max(12,Math.round(b.h+sy*dy));if(im.kind!=='v')im.w=ww;if(im.kind!=='h')im.h=hh}
+    else if(isText(im)){im.size=Math.max(6,Math.min(600,b.size*s));im.sw=Math.round(b.sw*s*10)/10;if(im.wrap)im.bw=Math.round(b.bw*s);paint(im,d.el)}
     else{im.w=Math.round(b.w*s);im.h=Math.round(b.h*s)}
     im.x=Math.round(sx<0?b.x+b.w-im.w:b.x);im.y=Math.round(sy<0?b.y+b.h-im.h:b.y)}
+  else if(isLine(im)){im.x=b.x;im.y=b.y;if(dir==='e')im.w=Math.max(12,Math.round(b.w+dx));if(dir==='w'){im.w=Math.max(12,Math.round(b.w-dx));im.x=Math.round(b.x+b.w-im.w)}
+    if(dir==='s')im.h=Math.max(12,Math.round(b.h+dy));if(dir==='n'){im.h=Math.max(12,Math.round(b.h-dy));im.y=Math.round(b.y+b.h-im.h)}}
   else if(isText(im)){if(!im.wrap||(dir!=='e'&&dir!=='w'))return;const bw=Math.max(40,Math.round(b.bw+(dir==='e'?dx:-dx)));
     im.bw=bw;im.y=b.y;im.x=dir==='w'?Math.round(b.x+b.bw-bw):b.x;paint(im,d.el)}
   else if(!isText(im)){const c=b.crop,cw=b.w/(c.r-c.l),ch=b.h/(c.b-c.t),n={...c},mx=20/cw,my=20/ch;im.x=b.x;im.y=b.y;
@@ -1096,7 +1168,7 @@ function pointerEnd(e){if(!drag)return;flushMove();const d=drag;drag=null;
   if(d.k==='irz')select(d.id);
   else if(!EDIT&&o&&o.href){const u=hrefOf(o.href);if(u)window.open(u,'_blank','noopener')}
   else if(!EDIT&&o&&o.spoil&&!spoilSeen.has(o.id)){spoilSeen.add(o.id);d.el.classList.add('shown')}
-  else if(!EDIT&&o&&!isText(o)&&!(d.touch&&selId!==d.id))openInfo(d.id);
+  else if(!EDIT&&o&&isPic(o)&&!(d.touch&&selId!==d.id))openInfo(d.id);
   else select(d.id)}
 document.addEventListener('pointerup',pointerEnd);
 document.addEventListener('pointercancel',pointerEnd);
@@ -1124,11 +1196,12 @@ wrap.addEventListener('contextmenu',e=>{if(typing(e.target))return;e.preventDefa
   const ie=e.target.closest('.img'),cx=e.clientX,cy=e.clientY;
   if(ie){const id=ie.dataset.id,o=img(id);
     if(isText(o)){if(EDIT)openMenu(cx,cy,[['編輯文字',()=>startEdit(id)],'-',['刪除',()=>delImg(id)]]);return}
+    if(isLine(o)){if(EDIT)openMenu(cx,cy,[['線條樣式…',()=>select(id)],'-',['刪除',()=>delImg(id)]]);return}
     const items=EDIT?[['複製圖片',()=>copyImg(id)],['圖片資訊',()=>openInfo(id)],'-',[(o.round?'✓ ':'')+'圓形（頭像）',()=>flag(id,'round')],[(o.cut?'✓ ':'')+'透明背景（去背圖）',()=>flag(id,'cut')],[(o.spoil?'✓ ':'')+'暴雷內容（模糊遮蔽）',()=>flag(id,'spoil')],'-',['刪除',()=>delImg(id)]]:[['圖片資訊',()=>openInfo(id)]];
     openMenu(cx,cy,items);return}
   if(!EDIT)return;
   const p=at(cx,cy);
-  const items=[['上傳圖片',()=>{pending=p;fileIn.value='';fileIn.click()}],['貼上圖片',()=>pasteClip(p)],['新增文字',()=>newText(p)],['新增連結',()=>newText(p,{text:'Instagram',icon:'instagram',size:28,href:''})],['建立資料夾',()=>newFolder(cx,cy)]];
+  const items=[['上傳圖片',()=>{pending=p;fileIn.value='';fileIn.click()}],['貼上圖片',()=>pasteClip(p)],['新增文字',()=>newText(p)],['新增連結',()=>newText(p,{text:'Instagram',icon:'instagram',size:28,href:''})],['新增線條…',()=>lineMenu(cx,cy,p)],['建立資料夾',()=>newFolder(cx,cy)]];
   if(p.c&&isFl(fol(p.c))){const fid=p.c;items.push('-',['刪除浮動視窗',()=>delFolder(fid)])}
   else if(p.c){const fid=p.c;items.push('-',['重新命名',()=>rename(fid)],['區域背景顏色…',()=>openBg(cx,cy,fid)],['刪除資料夾',()=>delFolder(fid)])}
   else items.push('-',['背景…',()=>openBg(cx,cy,null)]);
@@ -1150,7 +1223,7 @@ wrap.addEventListener('drop',e=>{e.preventDefault();setOver(null);if(EDIT&&e.dat
 /* ---------- info ---------- */
 let infoBefore=null;
 const spoilSeen=new Set(); /* spoilers this visitor chose to reveal (not saved) */
-function openInfo(id){const im=img(id);if(!im||isText(im))return;closeMenu();infoId=id;resetZ();
+function openInfo(id){const im=img(id);if(!isPic(im))return;closeMenu();infoId=id;resetZ();
   $('.stage').classList.toggle('spoil',!EDIT&&!!im.spoil&&!spoilSeen.has(id));
   /* show the small preview at once, swap in the full-size file when it arrives */
   const ii=$('#iimg'),th=thumbs[id];ii.src=th||urls[id];
@@ -1158,7 +1231,7 @@ function openInfo(id){const im=img(id);if(!im||isText(im))return;closeMenu();inf
   $('#ititle').value=im.title||'';$('#inote').value=im.note||'';$('#ititle').readOnly=$('#inote').readOnly=!EDIT;
   $('.meta').hidden=!EDIT&&!im.title&&!im.note;$('.stage').classList.toggle('single',infoSibs().length<2);info.classList.add('show')}
 /* every picture on the page, in reading order (top to bottom, then left to right) */
-function infoSibs(){return S.images.filter(i=>!isText(i)).map(i=>({i,p:posOf(i.id)})).sort((a,b)=>a.p.top-b.p.top||a.p.left-b.p.left).map(o=>o.i)}
+function infoSibs(){return S.images.filter(isPic).map(i=>({i,p:posOf(i.id)})).sort((a,b)=>a.p.top-b.p.top||a.p.left-b.p.left).map(o=>o.i)}
 /* info page touch: swipe left/right = next/previous, two fingers = zoom, one finger pans while zoomed */
 const iimg=$('#iimg');let zs=1,ztx=0,zty=0,tch=null;
 function applyZ(){iimg.style.transform=zs>1.01?`translate(${ztx}px,${zty}px) scale(${zs})`:''}
@@ -1205,9 +1278,9 @@ async function hasAlpha(b){if(!/png|webp|gif|avif/.test(b.type))return false;
 let thumbing=false;
 async function makeThumbs(){if(thumbing||!db)return;thumbing=true;
   try{let flagged=false;
-    for(const im of [...S.images]){if(isText(im)||im.ac||!blobs[im.id])continue;im.ac=1;if(await hasAlpha(blobs[im.id])){im.cut=true;flagged=true}}
+    for(const im of [...S.images]){if(!isPic(im)||im.ac||!blobs[im.id])continue;im.ac=1;if(await hasAlpha(blobs[im.id])){im.cut=true;flagged=true}}
     if(flagged){render();save()}
-    for(const im of [...S.images]){if(isText(im)||thumbs[im.id])continue;const b=blobs[im.id];if(!b||b.type==='image/gif')continue;
+    for(const im of [...S.images]){if(!isPic(im)||thumbs[im.id])continue;const b=blobs[im.id];if(!b||b.type==='image/gif')continue;
     const t=await mkThumb(b);if(!t)continue;thumbBlobs[im.id]=t;thumbs[im.id]=URL.createObjectURL(t);op('blobs','readwrite',s=>s.put(t,im.id+'_s')).catch(()=>{});
     const el=els[im.id],pic=el&&el.querySelector(':scope>.clip>img');if(pic&&EDIT)pic.src=thumbs[im.id];
     await new Promise(r=>setTimeout(r,30))}}finally{thumbing=false}}
@@ -1225,7 +1298,7 @@ async function exportSite(pick,allowPick=true){if(saving)return;
     const imgDir=await dir.getDirectoryHandle('images',{create:true}),keep=new Set(),out={v:1,mode:S.mode,zc:S.zc,bg:S.bg||'solid',bgc:S.bgc,folders:S.folders,images:[]};
     const sDir=await imgDir.getDirectoryHandle('s',{create:true}),keepS=new Set();
     for(const im of S.images){const o={...im};
-      if(!isText(im)){const b=blobs[im.id];if(!b)continue;const name=im.id+'.'+(EXT[b.type]||'png');keep.add(name);o.src='images/'+name;
+      if(isPic(im)){const b=blobs[im.id];if(!b)continue;const name=im.id+'.'+(EXT[b.type]||'png');keep.add(name);o.src='images/'+name;
         let same=false;try{same=(await (await imgDir.getFileHandle(name)).getFile()).size===b.size}catch(e){}
         if(!same)await writeFile(imgDir,name,b);
         /* small preview (max 1000px) for the wall; the full file is only loaded in the info page */
@@ -1250,6 +1323,23 @@ async function exportSite(pick,allowPick=true){if(saving)return;
   catch(e){if(e&&e.name!=='AbortError')toast('儲存失敗')}
   saving=false}
 
+/* ---------- line style bar (shown while a line is selected) ---------- */
+const lbar=$('#lbar');let lbBefore=null;
+GRAYS.forEach((g,i)=>{const d=document.createElement('span');d.className='sw';d.style.background=g;d.dataset.c=i;$('#lgr').appendChild(d)});
+function syncLbar(){const o=EDIT&&!drag?img(selId):null;if(!isLine(o)){lbar.classList.remove('show');return}
+  lbar.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===o.kind));lbar.querySelectorAll('#lgr .sw').forEach(d=>d.classList.toggle('on',+d.dataset.c===(o.color??3)));
+  if(document.activeElement!==$('#lsw'))$('#lsw').value=o.sw||2;if(document.activeElement!==$('#lop'))$('#lop').value=Math.round((o.op??1)*100);
+  lbar.classList.add('show');const r=els[o.id]&&els[o.id].getBoundingClientRect();if(!r)return;const w=lbar.offsetWidth,h=lbar.offsetHeight;
+  let top=r.top-h-14;if(top<8)top=r.bottom+14;lbar.style.top=Math.min(top,innerHeight-h-8)+'px';lbar.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px'}
+const lineEdit=fn=>{const o=img(selId);if(!isLine(o))return;const b=snap();fn(o);if(S.mode==='tidy')tidy();render();save();commit(b)};
+lbar.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.tagName!=='INPUT')e.preventDefault()});
+lbar.addEventListener('click',e=>{const k=e.target.closest('[data-k]'),c=e.target.closest('#lgr .sw');
+  if(k)lineEdit(o=>{if(o.kind===k.dataset.k)return;const L=LINE0[k.dataset.k];o.kind=k.dataset.k;o.w=L.w;o.h=L.h});else if(c)lineEdit(o=>o.color=+c.dataset.c)});
+for(const [id,key,f] of [['#lsw','sw',v=>v],['#lop','op',v=>v/100]]){const r=$(id);
+  r.addEventListener('pointerdown',()=>{lbBefore=snap()});r.addEventListener('input',()=>{const o=img(selId);if(isLine(o)){o[key]=f(+r.value);render();save()}});
+  r.addEventListener('change',()=>{commit(lbBefore);lbBefore=null})}
+wrap.addEventListener('scroll',()=>{if(lbar.classList.contains('show'))syncLbar()},{passive:true});
+
 /* ---------- top-left toolbar ---------- */
 /* new things land in the middle of what you are looking at (inside a folder if one is there) */
 const midAt=()=>at(innerWidth/2,innerHeight*.4);
@@ -1261,7 +1351,7 @@ async function loadProject(){if(!window.showDirectoryPicker){toast('這個瀏覽
   if((S.images.length||S.folders.length)&&!confirm(`讀取「${dir.name}」會取代目前畫面上的內容。\n（讀取後仍可按 Ctrl+Z 回到目前的內容）`))return;
   toast('讀取中…');endEdit();closeInfo();const b0=snap(),list=[];
   for(const im of d.images||[]){const o={...im},src=o.src,th=o.thumb;delete o.src;delete o.thumb;
-    if(!isText(o)){if(!src)continue;let fb;try{fb=await fileAt(dir,src)}catch(e){continue}
+    if(isPic(o)){if(!src)continue;let fb;try{fb=await fileAt(dir,src)}catch(e){continue}
       blobs[o.id]=fb;if(urls[o.id])URL.revokeObjectURL(urls[o.id]);urls[o.id]=URL.createObjectURL(fb);op('blobs','readwrite',s=>s.put(fb,o.id)).catch(()=>{});
       if(th)try{const tb=await fileAt(dir,th);thumbBlobs[o.id]=tb;thumbs[o.id]=URL.createObjectURL(tb);op('blobs','readwrite',s=>s.put(tb,o.id+'_s')).catch(()=>{})}catch(e){}}
     list.push(o)}
@@ -1273,6 +1363,7 @@ $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(t==='img'){pending=midAt();fileIn.value='';fileIn.click()}
   else if(t==='text')newText(midAt());
   else if(t==='link')newText(midAt(),{text:'Instagram',icon:'instagram',size:28,href:''});
+  else if(t==='line')lineMenu(r.left,r.bottom+6,midAt());
   else if(t==='folder')newFolder(innerWidth/2-130,innerHeight*.35);
   else if(t==='float'){if(flF())toast('已經有浮動視窗了（在它上面按右鍵可以刪除）');else addFloat()}
   else if(t==='bg')openBg(r.left,r.bottom+8,null);
@@ -1293,7 +1384,7 @@ document.addEventListener('keydown',e=>{const open=info.classList.contains('show
   if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
   if(mod&&k==='y'){e.preventDefault();redo();return}
   if(!EDIT)return;
-  if(mod&&k==='c'){const id=open?infoId:(hoverId||selId);if(id&&!isText(img(id))){e.preventDefault();copyImg(id)}return}
+  if(mod&&k==='c'){const id=open?infoId:(hoverId||selId);if(id&&isPic(img(id))){e.preventDefault();copyImg(id)}return}
   if((e.key==='Delete'||e.key==='Backspace')&&selId&&!open){e.preventDefault();delImg(selId)}});
 $('#bt').onclick=()=>{const b=snap();if(S.mode==='tidy')S.mode='free';else tidy();render();save();commit(b)};
 /* eye button: preview the public page (desktop or phone frame) in an overlay */
@@ -1340,10 +1431,10 @@ let rzT;addEventListener('resize',()=>{cancelAnimationFrame(rzT);rzT=requestAnim
 /* ---------- boot ---------- */
 async function loadSite(keepBlobs){const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)return false;const d=await r.json();
   S={mode:d.mode||'tidy',bg:d.bg||'solid',bgc:d.bgc,float:d.float,images:d.images||[],folders:d.folders||[],zc:d.zc||1};
-  for(const im of S.images){if(isText(im))continue;const src=im.src,th=im.thumb;delete im.src;delete im.thumb;if(!src)continue;if(!keepBlobs&&th)thumbs[im.id]=th;
+  for(const im of S.images){if(!isPic(im))continue;const src=im.src,th=im.thumb;delete im.src;delete im.thumb;if(!src)continue;if(!keepBlobs&&th)thumbs[im.id]=th;
     if(keepBlobs){try{const b=await (await fetch(src)).blob();blobs[im.id]=b;urls[im.id]=URL.createObjectURL(b);op('blobs','readwrite',s=>s.put(b,im.id)).catch(()=>{})}catch(e){}}
     else urls[im.id]=src}
-  S.images=S.images.filter(i=>isText(i)||urls[i.id]);return true}
+  S.images=S.images.filter(i=>!isPic(i)||urls[i.id]);return true}
 /* public page: load images top-to-bottom, two at a time; first 10 up front, the rest as the viewer nears them.
    Each item fades in once it is on screen AND its image has finished loading. */
 let fxResort=null;
@@ -1391,9 +1482,9 @@ function migrate(){S.zc=S.zc||1;
 (async()=>{
   if(LOCAL){try{db=await idb();const st=await op('meta','readonly',s=>s.get('state'));
       if(st&&Array.isArray(st.images)){S=st;
-        for(const im of S.images){if(isText(im))continue;const b=await op('blobs','readonly',s=>s.get(im.id));if(b){blobs[im.id]=b;urls[im.id]=URL.createObjectURL(b)}
+        for(const im of S.images){if(!isPic(im))continue;const b=await op('blobs','readonly',s=>s.get(im.id));if(b){blobs[im.id]=b;urls[im.id]=URL.createObjectURL(b)}
           const t=await op('blobs','readonly',s=>s.get(im.id+'_s')).catch(()=>null);if(t){thumbBlobs[im.id]=t;thumbs[im.id]=URL.createObjectURL(t)}}
-        S.images=S.images.filter(i=>isText(i)||urls[i.id])}
+        S.images=S.images.filter(i=>!isPic(i)||urls[i.id])}
       else if(await loadSite(true).catch(()=>false))save()}
     catch(e){db=null}}
   else await loadSite(false).catch(()=>false);
