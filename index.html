@@ -1086,9 +1086,13 @@ function addFloat(){if(flF())return;const b=snap(),id=uid('f');
   render();save();commit(b)}
 function newFolder(cx,cy){const b=snap(),p=bpt(cx,cy),f={id:uid('f'),name:'資料夾 '+(S.folders.length+1),x:Math.round(p.x),y:Math.round(p.y),w:MINW,h:MINH,z:++S.zc};
   S.folders.push(f);if(S.mode==='tidy')tidy();render();save();commit(b)}
-function delFolder(id){const f=fol(id);if(!f)return;const b=snap(),o=forg(f);
-  for(const im of S.images)if(im.folder===id){im.folder=null;im.x+=o.x;im.y+=o.y;im.z=++S.zc}
-  S.folders=S.folders.filter(x=>x!==f);if(S.mode==='tidy')tidy();render();save();commit(b)}
+/* deleting a folder removes everything inside it too (Ctrl+Z brings it all back) */
+function delFolder(id){const f=fol(id);if(!f)return;const b=snap(),gone=new Set(S.images.filter(im=>im.folder===id).map(im=>im.id));
+  if(editId&&gone.has(editId)){editId=null;tbar.classList.remove('show')}
+  S.images=S.images.filter(im=>!gone.has(im.id));for(const x of gone)multi.delete(x);
+  if(selId===id||gone.has(selId))selId=null;if(hoverId===id||gone.has(hoverId))hoverId=null;
+  S.folders=S.folders.filter(x=>x!==f);if(S.mode==='tidy')tidy();render();save();commit(b);
+  toast(`已刪除${f.fl?'浮動視窗':'資料夾'}${gone.size?`和裡面的 ${gone.size} 個物件`:''}，Ctrl+Z 可復原`)}
 
 /* ---------- clipboard ---------- */
 async function toPng(b){if(b.type==='image/png')return b;const bm=await createImageBitmap(b);const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);return new Promise(r=>c.toBlob(r,'image/png'))}
@@ -1261,7 +1265,7 @@ wrap.addEventListener('contextmenu',e=>{if(typing(e.target))return;e.preventDefa
   const p=at(cx,cy);
   const items=[['上傳圖片',()=>{pending=p;fileIn.value='';fileIn.click()}],['貼上圖片',()=>pasteClip(p)],['新增文字',()=>newText(p)],['新增連結',()=>newText(p,{text:'Instagram',icon:'instagram',size:28,href:''})],['新增線條…',()=>lineMenu(cx,cy,p)],['建立資料夾',()=>newFolder(cx,cy)]];
   if(p.c&&isFl(fol(p.c))){const fid=p.c;items.push('-',['刪除浮動視窗',()=>delFolder(fid)])}
-  else if(p.c){const fid=p.c;items.push('-',['重新命名',()=>rename(fid)],['區域背景顏色…',()=>openBg(cx,cy,fid)],['刪除資料夾',()=>delFolder(fid)])}
+  else if(p.c){const fid=p.c;items.push('-',['重新命名',()=>rename(fid)],['區域背景顏色…',()=>openBg(cx,cy,fid)],['刪除資料夾（含內容）',()=>delFolder(fid)])}
   else items.push('-',['背景…',()=>openBg(cx,cy,null)]);
   if(!flF())items.push(['新增浮動視窗',()=>addFloat(cx,cy)]);
   items.push('-',['儲存',()=>exportSite()],['更改儲存位置',()=>exportSite(true)]);
@@ -1478,7 +1482,7 @@ document.addEventListener('keydown',e=>{const open=info.classList.contains('show
   if(!EDIT)return;
   if(mod&&k==='c'){const id=open?infoId:(hoverId||selId);if(id&&isPic(img(id))){e.preventDefault();copyImg(id)}return}
   if(mod&&k==='g'){e.preventDefault();e.shiftKey?ungroupSel():groupSel();return}
-  if((e.key==='Delete'||e.key==='Backspace')&&selId&&!open){e.preventDefault();if(multi.size>1)delMany([...multi]);else delImg(selId)}});
+  if((e.key==='Delete'||e.key==='Backspace')&&selId&&!open){e.preventDefault();if(fol(selId))delFolder(selId);else if(multi.size>1)delMany([...multi]);else delImg(selId)}});
 $('#bt').onclick=()=>{const b=snap();if(S.mode==='tidy')S.mode='free';else tidy();render();save();commit(b)};
 /* eye button: preview the public page (desktop or phone frame) in an overlay */
 const pv=$('#pv'),pvf=$('#pvf');let pvMode='desk';
