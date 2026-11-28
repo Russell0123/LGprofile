@@ -329,6 +329,11 @@ body.mob #bt{display:none!important}
 .meta input,.meta textarea{background:transparent;border:0;padding:0;outline:none;color:var(--hi);font:inherit;width:100%;user-select:text}
 .meta input{font-size:20px;font-weight:500}
 .meta textarea{flex:1;resize:none;color:var(--ui);line-height:1.7;min-height:120px}
+/* the note is shown as text with clickable links; in the editor, click it (not a link) to edit */
+.notev{flex:1;min-height:120px;overflow:auto;color:var(--ui);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.notev a{color:#a9b8ff;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.notev a:hover{color:#cdd6ff}
+.meta.editing .notev,.meta:not(.editing) #inote{display:none}
 ::placeholder{color:#626267}
 .meta .row{display:flex;gap:4px;justify-content:flex-end}
 .meta button{border:0;color:var(--ui2);padding:4px 10px}
@@ -453,6 +458,7 @@ body.mob #bt{display:none!important}
   <div class="meta">
     <input id="ititle" placeholder="標題">
     <textarea id="inote" placeholder="說明"></textarea>
+    <div id="inoteV" class="notev"></div>
   </div>
 </div></div>
 <div id="toast"></div>
@@ -515,7 +521,7 @@ const snap=()=>JSON.stringify(S);
 function commit(b){if(b&&b!==snap()){hist.push(b);if(hist.length>150)hist.shift();redoS.length=0}}
 function undo(){if(drag||editId||!hist.length)return;redoS.push(snap());S=JSON.parse(hist.pop());afterHist()}
 function redo(){if(drag||editId||!redoS.length)return;hist.push(snap());S=JSON.parse(redoS.pop());afterHist()}
-function afterHist(){if(selId&&!img(selId)&&!fol(selId))selId=null;for(const id of [...multi])if(!img(id))multi.delete(id);if(infoId){const im=img(infoId);if(!im)closeInfo();else{$('#ititle').value=im.title||'';$('#inote').value=im.note||''}}
+function afterHist(){if(selId&&!img(selId)&&!fol(selId))selId=null;for(const id of [...multi])if(!img(id))multi.delete(id);if(infoId){const im=img(infoId);if(!im)closeInfo();else{$('#ititle').value=im.title||'';$('#inote').value=im.note||'';showNote()}}
   refresh()}
 function refresh(){if(S.mode==='tidy')relayoutTidy();render();save()}
 
@@ -1280,7 +1286,7 @@ function openInfo(id){const im=img(id);if(!isPic(im))return;closeMenu();infoId=i
   /* show the small preview at once, swap in the full-size file when it arrives */
   const ii=$('#iimg'),th=thumbs[id];ii.src=th||urls[id];
   if(th&&th!==urls[id]){const full=new Image();full.onload=()=>{if(infoId===id)ii.src=urls[id]};full.src=urls[id]}
-  $('#ititle').value=im.title||'';$('#inote').value=im.note||'';$('#ititle').readOnly=$('#inote').readOnly=!EDIT;
+  $('#ititle').value=im.title||'';$('#inote').value=im.note||'';$('#ititle').readOnly=$('#inote').readOnly=!EDIT;showNote();
   $('.meta').hidden=!EDIT&&!im.title&&!im.note;$('.stage').classList.toggle('single',infoSibs().length<2);info.classList.add('show')}
 /* every picture on the page, in reading order (top to bottom, then left to right) */
 function infoSibs(){return S.images.filter(i=>isPic(i)&&!folded(i.folder&&fol(i.folder))).map(i=>({i,p:posOf(i.id)})).sort((a,b)=>a.p.top-b.p.top||a.p.left-b.p.left).map(o=>o.i)}
@@ -1307,6 +1313,17 @@ function stepInfo(d){const l=infoSibs();if(l.length<2)return;const i=l.findIndex
 $('.stage .spo').addEventListener('click',e=>{e.stopPropagation();if(!infoId)return;spoilSeen.add(infoId);$('.stage').classList.remove('spoil');const el=els[infoId];if(el)el.classList.add('shown')});
 $('.nav.prev').addEventListener('click',()=>stepInfo(-1));
 $('.nav.next').addEventListener('click',()=>stepInfo(1));
+/* links in the note: http(s)://… and www.… become clickable */
+const URL_RE=/(https?:\/\/|www\.)[^\s<>"'，。、「」（）]+/gi;
+function linkify(el,t){el.textContent='';let i=0;
+  for(const m of t.matchAll(URL_RE)){let u=m[0].replace(/[.,;:!?)\]}'"]+$/,'');if(!u)continue;
+    el.append(t.slice(i,m.index));const a=document.createElement('a');a.href=/^www\./i.test(u)?'https://'+u:u;a.target='_blank';a.rel='noopener';a.textContent=u;el.append(a);i=m.index+u.length}
+  el.append(t.slice(i))}
+function showNote(){const ta=$('#inote'),v=$('#inoteV');linkify(v,ta.value);
+  $('.meta').classList.toggle('editing',EDIT&&(!ta.value||document.activeElement===ta))}
+$('#inoteV').addEventListener('click',e=>{if(!EDIT||e.target.closest('a')||getSelection().toString())return;
+  const ta=$('#inote');$('.meta').classList.add('editing');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)});
+$('#inote').addEventListener('blur',()=>setTimeout(showNote,0));
 function closeInfo(){if(info.contains(document.activeElement))document.activeElement.blur();info.classList.remove('show');infoId=null}
 for(const [sel,key] of [['#ititle','title'],['#inote','note']]){const el=$(sel);
   el.addEventListener('focus',()=>infoBefore=snap());
