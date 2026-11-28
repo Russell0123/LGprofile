@@ -1102,9 +1102,24 @@ async function pasteClip(p){let items;
   try{items=await navigator.clipboard.read()}catch(e){toast('這個瀏覽器不允許網頁讀取剪貼簿');return}
   const bs=[];for(const it of items){const t=it.types.find(t=>t.startsWith('image/'));if(t)bs.push(await it.getType(t))}
   if(bs.length)addFiles(bs,p);else toast('剪貼簿沒有圖片')}
+/* copy / paste text boxes and lines: Ctrl+C keeps a copy of the selected ones (text, look, size, folder);
+   Ctrl+V adds them again a little lower right. Their text also goes to the system clipboard; if something else was
+   copied after that, Ctrl+V pastes that instead. */
+let clip=null;
+function copyItems(ids){const list=ids.map(img).filter(o=>o&&!isPic(o));if(!list.length)return false;
+  const txt=list.filter(isText).map(o=>o.text||'').join('\n')||'\u200b';
+  clip={items:list.map(o=>JSON.parse(JSON.stringify(o))),txt,n:0};
+  const c0=clip;try{navigator.clipboard.writeText(txt).catch(()=>{c0.loose=true})}catch(_){c0.loose=true}
+  toast(list.length>1?`已複製 ${list.length} 個物件`:isText(list[0])?'已複製文字方塊':'已複製線條');return true}
+function pasteItems(){if(!clip)return;const b=snap(),off=16*++clip.n,gmap={},ids=[];
+  for(const q of clip.items){const o=JSON.parse(JSON.stringify(q));o.id=uid(isLine(q)?'l':'t');
+    if(o.folder&&!fol(o.folder))o.folder=null;if(o.g)o.g=gmap[o.g]||(gmap[o.g]=uid('g'));delete o.lock;
+    o.x=Math.round(o.x+off);o.y=Math.round(o.y+off);o.z=++S.zc;S.images.push(o);ids.push(o.id)}
+  if(S.mode==='tidy')tidy();multi.clear();ids.forEach(x=>multi.add(x));selId=ids[0];render();save();commit(b)}
 document.addEventListener('paste',e=>{if(!EDIT||typing(e.target)||info.classList.contains('show'))return;const fs=[];
   for(const it of e.clipboardData.items)if(it.kind==='file'&&it.type.startsWith('image/')){const f=it.getAsFile();if(f)fs.push(f)}
-  if(fs.length){e.preventDefault();addFiles(fs,at(lastX,lastY))}});
+  if(fs.length){e.preventDefault();addFiles(fs,at(lastX,lastY));return}
+  const t=e.clipboardData.getData('text/plain');if(clip&&(t===clip.txt||!t||clip.loose)){e.preventDefault();pasteItems()}});
 
 /* ---------- drag ---------- */
 function setOver(fid){for(const f of S.folders)els[f.id]&&els[f.id].classList.toggle('over',f.id===fid)}
@@ -1480,7 +1495,8 @@ document.addEventListener('keydown',e=>{const open=info.classList.contains('show
   if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
   if(mod&&k==='y'){e.preventDefault();redo();return}
   if(!EDIT)return;
-  if(mod&&k==='c'){const id=open?infoId:(hoverId||selId);if(id&&isPic(img(id))){e.preventDefault();copyImg(id)}return}
+  if(mod&&k==='c'){if(!open&&selId&&img(selId)&&!isPic(img(selId))&&copyItems(multi.size>1?[...multi]:[selId])){e.preventDefault();return}
+    const id=open?infoId:(hoverId||selId);if(id&&isPic(img(id))){e.preventDefault();copyImg(id)}return}
   if(mod&&k==='g'){e.preventDefault();e.shiftKey?ungroupSel():groupSel();return}
   if((e.key==='Delete'||e.key==='Backspace')&&selId&&!open){e.preventDefault();if(fol(selId))delFolder(selId);else if(multi.size>1)delMany([...multi]);else delImg(selId)}});
 $('#bt').onclick=()=>{const b=snap();if(S.mode==='tidy')S.mode='free';else tidy();render();save();commit(b)};
