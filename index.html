@@ -118,6 +118,11 @@ body.grad .lens{display:block}
 .folder.over{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.07)}
 .fhead{position:absolute;left:0;top:0;right:0;height:40px;padding:9px 12px;color:var(--ui2);cursor:grab;font-size:13px;letter-spacing:.04em;white-space:nowrap;overflow:hidden}
 .fname{outline:none;padding:2px 5px;border-radius:4px}
+.fcol{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin:-2px 2px 0 -4px;vertical-align:middle;border-radius:5px;color:var(--ui2);cursor:pointer;transition:transform .2s}
+.fcol:hover{color:var(--hi);background:rgba(255,255,255,.08)}
+.folder.folded .fcol{transform:rotate(-90deg)}
+.folder.folded>.img,.folder.folded>.strip,.folder.folded>.fe.s,.folder.folded>.fe.n{display:none!important}
+.folder.folded{overflow:hidden}
 .fname[contenteditable="true"],.fname[contenteditable="plaintext-only"]{outline:1.5px dashed var(--ui);outline-offset:2px;cursor:text;user-select:text}
 .folder>.pal{position:absolute;top:9px;right:34px;width:20px;height:20px;border-radius:50%;background:rgba(40,40,44,.92);border:1px solid rgba(255,255,255,.15);display:none;align-items:center;justify-content:center;color:var(--ui2);cursor:pointer;z-index:5}
 .folder:hover>.pal,.folder.sel>.pal{display:flex}
@@ -179,6 +184,8 @@ button:hover{color:var(--hi)}
 #tools button:disabled{opacity:.35;pointer-events:none}
 #tools .sep{width:1px;height:16px;background:rgba(255,255,255,.14);margin:0 4px}
 body.view #tools{display:none}
+#tools .grip{display:flex;align-items:center;padding:0 4px 0 8px;color:var(--ui2);cursor:grab;touch-action:none}
+#tools.moving,#tools.moving .grip{cursor:grabbing}
 body.mob #tools{left:8px;top:8px;flex-wrap:wrap;max-width:calc(100% - 140px)}
 /* help */
 #help{position:fixed;inset:0;z-index:450000;display:none;align-items:center;justify-content:center;background:rgba(12,12,14,.55);padding:20px}
@@ -197,6 +204,9 @@ body.mob #tools{left:8px;top:8px;flex-wrap:wrap;max-width:calc(100% - 140px)}
 #help b{color:var(--hi);font-weight:600}
 #help code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:12.5px}
 #help a{color:#a9b8ff}
+#help ol.steps{padding-left:24px}
+#help ol.steps li{margin:6px 0}
+#help .tip{margin:0 0 14px;font-size:13px;color:var(--ui2)}
 /* text toolbar */
 #tbar{position:fixed;display:none;flex-direction:column;gap:6px;padding:8px 10px;background:rgba(40,40,44,.88);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:10px;z-index:300000;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 #tbar.show{display:flex}
@@ -337,7 +347,7 @@ body.mob #bt{display:none!important}
 </div><iframe id="pvf" title="預覽"></iframe></div>
 <div id="fnav"></div>
 
-<div id="tools"><button data-t="img" title="上傳圖片"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="5.7" cy="6.5" r="1.2"/><path d="m3 12 3.5-3.5 2.5 2.5 2-2 2 2"/></svg></button><button data-t="text" title="新增文字"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4V2.8h10V4M8 2.8v10.4M6 13.2h4"/></svg></button><button data-t="link" title="新增連結"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.7.7M9.2 6.8a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.7-.7"/></svg></button><button data-t="line" title="新增線條（橫線／直線／框線）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 5h12M5.5 8.5v5M2 11h3.5"/><rect x="8" y="8.5" width="6" height="5" rx=".5"/></svg></button><button data-t="folder" title="建立資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H8L6.5 3.5H3A1 1 0 0 0 2 4.5z"/><path d="M8 7.5v3.5M6.25 9.25h3.5"/></svg></button><button data-t="float" title="新增浮動視窗（左下角）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><rect x="3.8" y="7.5" width="4.5" height="4.2" rx=".8"/></svg></button><button data-t="bg" title="背景設定"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2a5.8 5.8 0 0 0 0 11.6z" fill="currentColor"/></svg></button><i class="sep"></i><button data-t="save" title="儲存（Ctrl+S）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h8.2L13.5 4.8V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M5 2.5v3.5h5V2.5M5 13.5V9.5h6v4"/></svg></button><button data-t="saveas" title="另存到其他資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h6L11 4.5V7M2 3.5v9a1 1 0 0 0 1 1h4.5"/><path d="M5 2.5v3h4v-3"/><path d="M12 9v5M9.5 11.5 12 14l2.5-2.5"/></svg></button><button data-t="open" title="讀取存檔資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 0 0 1 1h9.3a1 1 0 0 0 1-.8l1.2-5A.8.8 0 0 0 13.7 6H5.4a1 1 0 0 0-1 .8L3 12.5"/><path d="M2 4.5a1 1 0 0 1 1-1h3.5L8 5h4a1 1 0 0 1 1 1"/></svg></button><i class="sep"></i><button data-t="help" title="使用說明"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.8" r=".5" fill="currentColor"/></svg></button></div>
+<div id="tools"><span class="grip" title="拖曳移動工具列"><svg viewBox="0 0 8 16" width="8" height="16" fill="currentColor"><circle cx="2" cy="4" r="1.1"/><circle cx="6" cy="4" r="1.1"/><circle cx="2" cy="8" r="1.1"/><circle cx="6" cy="8" r="1.1"/><circle cx="2" cy="12" r="1.1"/><circle cx="6" cy="12" r="1.1"/></svg></span><button data-t="img" title="上傳圖片"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="5.7" cy="6.5" r="1.2"/><path d="m3 12 3.5-3.5 2.5 2.5 2-2 2 2"/></svg></button><button data-t="text" title="新增文字"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4V2.8h10V4M8 2.8v10.4M6 13.2h4"/></svg></button><button data-t="link" title="新增連結"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.7.7M9.2 6.8a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.7-.7"/></svg></button><button data-t="line" title="新增線條（橫線／直線／框線）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 5h12M5.5 8.5v5M2 11h3.5"/><rect x="8" y="8.5" width="6" height="5" rx=".5"/></svg></button><button data-t="folder" title="建立資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H8L6.5 3.5H3A1 1 0 0 0 2 4.5z"/><path d="M8 7.5v3.5M6.25 9.25h3.5"/></svg></button><button data-t="float" title="新增浮動視窗（左下角）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><rect x="3.8" y="7.5" width="4.5" height="4.2" rx=".8"/></svg></button><button data-t="bg" title="背景設定"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2a5.8 5.8 0 0 0 0 11.6z" fill="currentColor"/></svg></button><i class="sep"></i><button data-t="save" title="儲存（Ctrl+S）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h8.2L13.5 4.8V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M5 2.5v3.5h5V2.5M5 13.5V9.5h6v4"/></svg></button><button data-t="saveas" title="另存到其他資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h6L11 4.5V7M2 3.5v9a1 1 0 0 0 1 1h4.5"/><path d="M5 2.5v3h4v-3"/><path d="M12 9v5M9.5 11.5 12 14l2.5-2.5"/></svg></button><button data-t="open" title="讀取存檔資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 0 0 1 1h9.3a1 1 0 0 0 1-.8l1.2-5A.8.8 0 0 0 13.7 6H5.4a1 1 0 0 0-1 .8L3 12.5"/><path d="M2 4.5a1 1 0 0 1 1-1h3.5L8 5h4a1 1 0 0 1 1 1"/></svg></button><i class="sep"></i><button data-t="help" title="使用說明"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.8" r=".5" fill="currentColor"/></svg></button></div>
 <div id="bar">
   <button id="bn" title="資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 4h8M6 8h8M6 12h8"/><circle cx="2.8" cy="4" r=".9" fill="currentColor"/><circle cx="2.8" cy="8" r=".9" fill="currentColor"/><circle cx="2.8" cy="12" r=".9" fill="currentColor"/></svg></button>
   <button id="bv" title="預覽上架後的樣子"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg></button>
@@ -388,36 +398,16 @@ body.mob #bt{display:none!important}
 <div id="help"><div class="hbox">
 <button class="hx" title="關閉（Esc）">×</button>
 <h2>使用說明</h2>
-<details open><summary>存檔</summary><ul>
-<li><b>自動暫存</b>：你做的每個修改都會自動存在這個瀏覽器裡，關掉再打開還在。但這不是檔案——清除瀏覽器資料、換瀏覽器或換電腦就看不到了，所以請記得「儲存」成資料夾。</li>
-<li><b>第一次儲存</b>：按工具列的「另存到其他資料夾」（或右鍵 →「更改儲存位置」），選一個<b>空的資料夾</b>（建議新建一個，例如「我的作品集」）。</li>
-<li><b>之後儲存</b>：按 <b>Ctrl+S</b> 或工具列的「儲存」，會直接存回同一個資料夾，不會再詢問。</li>
-<li><b>權限提示</b>：瀏覽器第一次存檔、或重新開啟後第一次存檔時，會詢問是否允許編輯這個資料夾，請按「允許」。</li>
-<li><b>存了哪些東西</b>（這整個資料夾就是你的網站）：
-  <ul><li><code>index.html</code>：網頁本體</li><li><code>data.json</code>：排版、文字、資料夾、背景等所有設定</li>
-  <li><code>images/</code>：你放進來的原圖（點開圖片資訊時才會載入）</li><li><code>images/s/</code>：自動產生的壓縮預覽圖（作品牆上顯示用，讓網站載入快）</li>
-  <li><code>fonts/</code>：只包含你實際用到的字型</li></ul></li>
-<li><b>刪掉的圖片</b>：下次儲存時，也會從資料夾裡移除。</li>
-<li><b>讀取存檔</b>：工具列「讀取存檔資料夾」，選之前存出來的資料夾，就能接著編輯；之後 Ctrl+S 會存回那個資料夾。讀取會取代目前畫面，讀錯了可以按 Ctrl+Z 回到讀取前。</li>
-<li><b>換電腦／換瀏覽器</b>：把存檔資料夾帶過去（隨身碟、雲端硬碟都可以），在新的地方用「讀取存檔資料夾」打開。</li>
-<li><b>備份</b>：建議偶爾把存檔資料夾複製一份或壓縮起來保存。</li>
-<li><b>瀏覽器</b>：存檔與讀檔需要 Chrome 或 Edge（電腦版）。</li>
-</ul></details>
-<details><summary>上架網路（免費）</summary><ul>
-<li><b>上架的就是存檔資料夾</b>：先按「儲存」，確認資料夾是最新的。</li>
-<li><b>第一次上架（Netlify Drop）</b>：
-  <ol><li>到 netlify.com 免費註冊帳號（可以用 Google 或 GitHub 登入）。</li>
-  <li>打開 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>。</li>
-  <li>把<b>整個存檔資料夾</b>拖進網頁中間的框框，等它上傳完成。</li>
-  <li>完成後會得到一個網址（例如 <code>亂碼.netlify.app</code>），任何人打開都能看到你的作品集。</li></ol></li>
-<li><b>改成好記的網址</b>：在 Netlify 該網站的設定（Project configuration → Change project name）改名字，網址就會變成 <code>你取的名字.netlify.app</code>。</li>
-<li><b>打開網址卻要求登入？</b>到該網站的設定裡把可見度（Visibility）改成公開（Public）。</li>
-<li><b>更新網站</b>：在這裡修改 → Ctrl+S 儲存 → 到 Netlify 該網站的「Deploys」頁面，把存檔資料夾再拖進去一次，幾秒後網站就更新了。</li>
-<li><b>免費額度</b>：Netlify 免費方案每月有固定點數，每次上架都會用掉一些（約 15 點／次，每月 300 點）。建議改好一批再一次上架；點數用完網站會暫停到下個月。</li>
-<li><b>訪客看到的樣子</b>：只能瀏覽、拖動作品、切換排列，看不到任何編輯功能；手機會自動改成直向排版。上架前可以用右上角的眼睛按鈕預覽（含手機版）。</li>
-<li><b>載入速度</b>：作品牆只載入壓縮預覽圖；字型檔每個約 3–7 MB，用越多種字型、網站第一次打開越慢。</li>
-<li><b>其他免費選擇</b>：GitHub Pages（把存檔資料夾放進一個 GitHub 倉庫並開啟 Pages）、Cloudflare Pages 也都可以，一樣是上傳整個資料夾。</li>
-</ul></details>
+<details open><summary>存檔</summary><ol class="steps">
+<li>按左上角 <b>另存</b> 圖示 → 新建一個空資料夾 → 選它 → 按「允許」。</li>
+<li>之後只要按 <b>Ctrl+S</b>。</li>
+<li>要接著做（或換電腦）：按 <b>讀取</b> 圖示 → 選那個資料夾。</li>
+</ol><p class="tip">用 Chrome 或 Edge。那個資料夾就是你的整個網站，記得備份。</p></details>
+<details><summary>上架網路</summary><ol class="steps">
+<li>先按 <b>Ctrl+S</b> 存檔。</li>
+<li>打開 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>（第一次要免費註冊）。</li>
+<li>把存檔資料夾<b>整個拖進去</b> → 拿到網址，完成！</li>
+</ol><p class="tip"><b>更新網站</b>：Ctrl+S → 到 Netlify 你的網站 → Deploys → 再把資料夾拖進去。<br>免費方案每月大約可以上架 20 次，改好一批再上傳。</p></details>
 <details><summary>新增東西</summary><ul>
 <li>左上角工具列：上傳圖片、新增文字、新增連結、建立資料夾、新增浮動視窗、背景設定。新增的東西會放在畫面中間（在資料夾上就放進資料夾）。</li>
 <li>圖片也可以：雙擊空白處、把圖片檔拖進來、或 Ctrl+V 貼上。</li>
@@ -507,6 +497,7 @@ const pushOn=()=>!EDIT; /* items push each other aside only on the public page *
 const lpin=o=>!isMobile()&&pinned(o),lall=f=>!isMobile()&&f.lock==='all'; /* the public page always pushes */
 /* folder header grows with a styled title */
 const fh=f=>f&&f.fl?8:f&&f.ts?Math.max(FHEAD,Math.round(f.ts.size*1.25+22)):FHEAD;
+const flv={};const folded=f=>!!f&&!f.fl&&(f.id in flv?flv[f.id]:!!f.fold);
 const isFl=f=>!!f&&!!f.fl,bF=()=>S.folders.filter(f=>!f.fl),flF=()=>S.folders.find(f=>f.fl);
 const inFl=i=>!!i.folder&&isFl(fol(i.folder));
 /* a folder's origin in board coordinates (the floating window is fixed to the screen, so read where it really is) */
@@ -608,7 +599,7 @@ function layoutRows(){const maxW=Math.max(120,wrap.clientWidth-2*PAD),mob=isMobi
       rows.forEach((r,i)=>{if(i)yy+=GAP;const y0=yy;yy=layRow(r,FPAD,yy,1e9,kObs);
         if(strips)strips.push({key:f.id+':'+i,fid:f.id,y:y0,h:yy-y0,ids:r.map(o=>o.id)})});
       let hh=rows.length?yy+FPAD:fh(f)+110,ww=maxW;for(const o of inC(f.id)){if(lpin(o))hh=Math.max(hh,o.y+o.h+FPAD);if(!mob)ww=Math.max(ww,o.x+o.w+FPAD)}
-      f.x=PAD;f.w=ww;f.h=Math.max(hh,f.mh||0);
+      f.x=PAD;f.w=ww;f.h=folded(f)?fh(f):Math.max(hh,f.mh||0);
       for(let g=0;g<100;g++){const hit=hitAny(bObs,PAD,y,f.w,f.h);if(!hit)break;y=hit.y+hit.h+FGAP}
       f.y=y;y+=f.h;prev='f'}
     /* rows on the page itself: endless to the right on desktop; on phones they wrap to the screen width
@@ -626,7 +617,7 @@ function fitFolders(skip,extra){
   for(const f of bF()){let r=MINW,b=MINH;const pd=f.pad||{};
     for(const im of S.images)if(im.folder===f.id&&im.id!==skip){r=Math.max(r,im.x+im.w+FPAD);b=Math.max(b,im.y+im.h+FPAD)}
     if(extra&&extra.c===f.id){r=Math.max(r,extra.x+extra.w+FPAD);b=Math.max(b,extra.y+extra.h+FPAD)}
-    f.w=Math.round(Math.min(maxW,r+(pd.r||0)));f.h=Math.round(Math.min(maxH,b+(pd.b||0)))}}
+    f.w=Math.round(Math.min(maxW,r+(pd.r||0)));f.h=folded(f)?fh(f):Math.round(Math.min(maxH,b+(pd.b||0)))}}
 function glassFlags(){const g=new Set();if(S.mode==='tidy')return g;const groups=[[...bF(),...inC(null)]];for(const f of S.folders)groups.push(inC(f.id));
   for(const list of groups)for(const a of list){if(!isPic(a))continue;for(const b of list)if(a!==b&&(a.z||0)>(b.z||0)&&inter(a,b)>0){g.add(a.id);break}}
   return g}
@@ -685,7 +676,7 @@ function render(o={}){
   $('#bt').classList.toggle('on',S.mode==='tidy');board.classList.toggle('tidy',S.mode==='tidy');
   const g=glassFlags(),seen=new Set();
   document.body.classList.toggle('hasflt',!!flF());
-  for(const f of S.folders){seen.add(f.id);const el=els[f.id]||mkFolder(f),par=f.fl?wrap:board;if(el.parentNode!==par)par.appendChild(el);el.classList.toggle('flt',!!f.fl);
+  for(const f of S.folders){seen.add(f.id);const el=els[f.id]||mkFolder(f),par=f.fl?wrap:board;if(el.parentNode!==par)par.appendChild(el);el.classList.toggle('flt',!!f.fl);el.classList.toggle('folded',folded(f));
     if(f.fl)placeFl(f,el,!!(drag&&drag.on&&drag.id===f.id));else if(f.id!==o.skip)setBox(el,f);el.style.zIndex=f.fl?99990:(f.z||1);el.classList.toggle('glass',g.has(f.id));
     el.classList.toggle('sel',f.id===selId);el.classList.toggle('locked',!!f.lock);setLock(el,f.lock||'fopen');
     paintTitle(f,el)}
@@ -929,8 +920,10 @@ function mkItem(im){const id=im.id,el=document.createElement('div');el.className
   el.addEventListener('pointerleave',()=>{if(hoverId===id)hoverId=null});
   els[id]=el;return el}
 function mkFolder(f){const id=f.id,el=document.createElement('div');el.className='folder';el.dataset.id=id;
-  el.innerHTML='<div class="fhead"><span class="fname"></span></div>'+(EDIT?'<div class="fe n"></div><div class="fe s"></div><div class="fe w"></div><div class="fe e"></div>':'');
-  const head=el.querySelector('.fhead'),name=el.querySelector('.fname');
+  el.innerHTML='<div class="fhead"><span class="fcol" title="折疊／展開"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span><span class="fname"></span></div>'+(EDIT?'<div class="fe n"></div><div class="fe s"></div><div class="fe w"></div><div class="fe e"></div>':'');
+  const head=el.querySelector('.fhead'),name=el.querySelector('.fname'),fc=el.querySelector('.fcol');
+  fc.addEventListener('pointerdown',e=>e.stopPropagation());fc.addEventListener('dblclick',e=>e.stopPropagation());
+  fc.addEventListener('click',e=>{e.stopPropagation();toggleFold(id)});
   el.querySelectorAll('.fe').forEach(h=>h.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.stopPropagation();drag={k:'frz',id,el,dir:h.classList[1],sx:e.clientX,sy:e.clientY,on:false}}));
   head.addEventListener('pointerdown',e=>{if(e.button!==0||name.isContentEditable)return;e.stopPropagation();const touch=e.pointerType==='touch';
     const k=fol(id).lock==='all'||(touch&&selId!==id)?'tap':'folder';drag={k,id,el,touch,sx:e.clientX,sy:e.clientY,on:false}});
@@ -942,6 +935,9 @@ function mkFolder(f){const id=f.id,el=document.createElement('div');el.className
   name.addEventListener('dblclick',e=>{if(!EDIT)return;e.stopPropagation();startEdit(id,true)});
   name.addEventListener('keydown',e=>{if(editId===id&&e.key==='Enter'){e.preventDefault();endEdit()}});
   els[id]=el;return el}
+function toggleFold(id){const f=fol(id);if(!f)return;
+  if(EDIT){const b=snap();f.fold=!f.fold;if(!f.fold)delete f.fold;refresh();commit(b)}
+  else{flv[id]=!folded(f);if(S.mode==='tidy')relayoutTidy();render()}}
 function rename(id){startEdit(id,true)}
 function select(id){selId=id;render()}
 /* ---------- locks ---------- */
@@ -1231,7 +1227,7 @@ function openInfo(id){const im=img(id);if(!isPic(im))return;closeMenu();infoId=i
   $('#ititle').value=im.title||'';$('#inote').value=im.note||'';$('#ititle').readOnly=$('#inote').readOnly=!EDIT;
   $('.meta').hidden=!EDIT&&!im.title&&!im.note;$('.stage').classList.toggle('single',infoSibs().length<2);info.classList.add('show')}
 /* every picture on the page, in reading order (top to bottom, then left to right) */
-function infoSibs(){return S.images.filter(isPic).map(i=>({i,p:posOf(i.id)})).sort((a,b)=>a.p.top-b.p.top||a.p.left-b.p.left).map(o=>o.i)}
+function infoSibs(){return S.images.filter(i=>isPic(i)&&!folded(i.folder&&fol(i.folder))).map(i=>({i,p:posOf(i.id)})).sort((a,b)=>a.p.top-b.p.top||a.p.left-b.p.left).map(o=>o.i)}
 /* info page touch: swipe left/right = next/previous, two fingers = zoom, one finger pans while zoomed */
 const iimg=$('#iimg');let zs=1,ztx=0,zty=0,tch=null;
 function applyZ(){iimg.style.transform=zs>1.01?`translate(${ztx}px,${zty}px) scale(${zs})`:''}
@@ -1341,6 +1337,15 @@ for(const [id,key,f] of [['#lsw','sw',v=>v],['#lop','op',v=>v/100]]){const r=$(i
 wrap.addEventListener('scroll',()=>{if(lbar.classList.contains('show'))syncLbar()},{passive:true});
 
 /* ---------- top-left toolbar ---------- */
+/* drag it by the dotted grip: anywhere left-right, up-down only within the top sixth of the screen; remembered per browser */
+const tools=$('#tools');let tlPos=null,tlDrag=null;try{tlPos=JSON.parse(localStorage.getItem('artwall-tools')||'null')}catch(e){}
+function placeTools(){if(!tlPos)return;const w=tools.offsetWidth,h=tools.offsetHeight;
+  const x=Math.max(8,Math.min(innerWidth-w-8,tlPos.x)),y=Math.max(8,Math.min(Math.max(8,innerHeight/6-h),tlPos.y));tools.style.left=x+'px';tools.style.top=y+'px'}
+tools.querySelector('.grip').addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();const r=tools.getBoundingClientRect();
+  tlDrag={dx:e.clientX-r.left,dy:e.clientY-r.top};tools.classList.add('moving');tools.setPointerCapture(e.pointerId)});
+tools.addEventListener('pointermove',e=>{if(!tlDrag)return;tlPos={x:e.clientX-tlDrag.dx,y:e.clientY-tlDrag.dy};placeTools()});
+tools.addEventListener('pointerup',()=>{if(!tlDrag)return;tlDrag=null;tools.classList.remove('moving');try{localStorage.setItem('artwall-tools',JSON.stringify(tlPos))}catch(e){}});
+addEventListener('resize',placeTools);placeTools();
 /* new things land in the middle of what you are looking at (inside a folder if one is there) */
 const midAt=()=>at(innerWidth/2,innerHeight*.4);
 async function fileAt(dir,path){const parts=path.split('/');let h=dir;for(const q of parts.slice(0,-1))h=await h.getDirectoryHandle(q);return await (await h.getFileHandle(parts[parts.length-1])).getFile()}
