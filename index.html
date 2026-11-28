@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta name="artwall-mode" content="editor">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>作品牆</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -355,7 +356,10 @@ body.mob #bt{display:none!important}
 <div id="toast"></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <script>
-const LOCAL=location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+/* editing happens on your own computer (localhost / file), or on a page published as the editor itself
+   (a meta tag named artwall-mode with content "editor"; saved sites never carry it) */
+const EDITOR_PAGE=!!document.querySelector('meta[name="artwall-mode"][content="editor"]');
+const LOCAL=EDITOR_PAGE||location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 /* ?preview = the editor's eye button: your local (unsaved-to-folder) work, shown exactly as visitors will see it */
 const PREVIEW=LOCAL&&/[?&]preview=/.test(location.search),EDIT=LOCAL&&!PREVIEW;
 document.body.classList.toggle('view',!EDIT);
@@ -1163,7 +1167,10 @@ async function exportSite(pick,allowPick=true){if(saving)return;
         let same=false;try{same=(await (await fd.getFileHandle(name)).getFile()).size===b.size}catch(e){}if(!same)await writeFile(fd,name,b)}catch(e){}}
       for await(const [name,h] of fd.entries())if(h.kind==='file'&&!used.has(name.replace(/\.woff2$/,'')))await fd.removeEntry(name)}
     await writeFile(dir,'data.json',new Blob([JSON.stringify(out)],{type:'application/json'}));
-    let page=true;try{const r=await fetch(location.href.split(/[?#]/)[0],{cache:'no-store'});if(!r.ok)throw 0;await writeFile(dir,'index.html',await r.blob())}catch(e){page=false}
+    let page=true;try{const r=await fetch(location.href.split(/[?#]/)[0],{cache:'no-store'});if(!r.ok)throw 0;
+      /* the saved site is a normal (read-only) page: drop the editor marker if this copy has one */
+      const html=(await r.text()).replace(/<meta name="artwall-mode" content="editor">\s*/,'');
+      await writeFile(dir,'index.html',new Blob([html],{type:'text/html'}))}catch(e){page=false}
     toast(page?`已儲存到「${dir.name}」`:'已儲存資料（index.html 請手動放入）')}
   catch(e){if(e&&e.name!=='AbortError')toast('儲存失敗')}
   saving=false}
