@@ -656,7 +656,8 @@ function relayoutTidy(){measureTexts();if(S.images.some(i=>i.row==null&&!lpin(i)
 
 /* ---------- free layout ---------- */
 function fitFolders(skip,extra){
-  const maxW=1e9,maxH=EDIT?Math.max(320,vwH()-2*PAD):1e9;
+  /* folders always grow to hold everything inside them (they used to stop at the screen height in the editor) */
+  const maxW=1e9,maxH=1e9;
   for(const f of bF()){let r=MINW,b=MINH;const pd=f.pad||{};
     for(const im of S.images)if(im.folder===f.id&&im.id!==skip){r=Math.max(r,im.x+im.w+FPAD);b=Math.max(b,im.y+im.h+FPAD)}
     if(extra&&extra.c===f.id){r=Math.max(r,extra.x+extra.w+FPAD);b=Math.max(b,extra.y+extra.h+FPAD)}
