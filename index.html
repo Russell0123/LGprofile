@@ -85,8 +85,9 @@ body.view .txt.link{cursor:pointer}
 body.view .txt.link:hover{opacity:.78}
 /* avatar (round) and cut-out pictures (transparent PNG: no frame, no shadow) */
 .img.round,.img.round .clip,.img.round::after{border-radius:50%}
-.img.cut,.img.cut.glass{box-shadow:none}
 .img.cut::after{display:none}
+/* cut-out picture with its shadow turned off (e.g. a logo sitting flat on the page) */
+.img.cut.flat,.img.cut.flat.glass,body.grad .img.cut.flat{box-shadow:none}
 .img.cut .clip{border-radius:0}
 /* light that follows the mouse (taps on phones) and brightens the glow under it */
 /* cursor light: two round windows onto a brighter copy of the background (the area's own light), one close, one trailing.
@@ -168,6 +169,14 @@ body.mob #fnav .it{padding:6px 12px;font-size:13px;border-radius:8px}
 .strip>.sp{position:absolute;top:0;height:1px;width:28px}
 body.mob #wrap{touch-action:pan-x pan-y;scrollbar-width:none}
 #wrap.noxs{overflow-x:hidden;touch-action:pan-y}
+/* public page: normal document scrolling (see DS in the script) */
+html.ds,html.ds body{height:auto;overflow:visible}
+html.ds{scrollbar-color:#4a4a4f transparent;touch-action:pan-x pan-y}
+html.ds.noxs,html.ds.noxs body{overflow-x:hidden;overflow-x:clip}
+html.ds #wrap{position:relative;inset:auto;overflow:visible}
+html.ds #wrap.noxs{overflow-x:visible}
+html.ds #board{min-height:100vh}
+#info{overscroll-behavior:contain}
 #info{touch-action:none}
 .meta{touch-action:pan-y}
 #iimg{touch-action:none;will-change:transform}
@@ -343,7 +352,7 @@ body.mob #bt{display:none!important}
 #toast.show{opacity:1}
 </style>
 </head>
-<body>
+<body class="view">
 <canvas id="bgc"></canvas>
 <button id="flb" title="開／關浮動視窗"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
 <div id="lights"></div><div id="grn"></div>
@@ -471,8 +480,11 @@ const LOCAL=EDITOR_PAGE||location.protocol==='file:'||/^(localhost|127\.0\.0\.1|
 /* ?preview = the editor's eye button: your local (unsaved-to-folder) work, shown exactly as visitors will see it */
 const PREVIEW=LOCAL&&/[?&]preview=/.test(location.search),EDIT=LOCAL&&!PREVIEW;
 document.body.classList.toggle('view',!EDIT);
+/* On the public page the page itself scrolls (not a fixed inner box). In-app browsers (Threads, Instagram, LINE, FB…)
+   handle a normal page scroll far better: no stuck or "trapped" swipes, the toolbar can collapse, momentum works. */
+const DS=!EDIT;if(DS)document.documentElement.classList.add('ds');
 const $=s=>document.querySelector(s);
-const wrap=$('#wrap'),board=$('#board'),menu=$('#menu'),fileIn=$('#file'),info=$('#info'),toastEl=$('#toast'),tbar=$('#tbar');
+const wrap=$('#wrap'),SE=DS?(document.scrollingElement||document.documentElement):wrap,ST=DS?window:wrap,board=$('#board'),menu=$('#menu'),fileIn=$('#file'),info=$('#info'),toastEl=$('#toast'),tbar=$('#tbar');
 const H=200,GAP=12,PAD=28,FHEAD=40,FPAD=14,FGAP=24,MINW=260,MINH=150,PUSH=10,HEAVY=.35;
 const GRAYS=['#ffffff','#e2e2e2','#c4c4c4','#a3a3a3','#808080','#5c5c5c','#383838','#141414'];
 const FB='"Noto Sans TC","Microsoft JhengHei",sans-serif';
@@ -502,7 +514,8 @@ const els={},urls={},blobs={},thumbs={},thumbBlobs={},stripEls={};
 let db=null,drag=null,justDragged=false,hoverId=null,selId=null,editId=null,editBefore=null,lastX=innerWidth/2,lastY=160,pending=null,menuOpen=false,wasEditing=false,infoId=null,downX=0,downY=0;
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const isText=o=>!!o&&o.type==='text',isLine=o=>!!o&&o.type==='line',isPic=o=>!!o&&!o.type;
-const isMobile=()=>wrap.clientWidth<700;
+const vwW=()=>DS?document.documentElement.clientWidth:wrap.clientWidth,vwH=()=>DS?document.documentElement.clientHeight:wrap.clientHeight;
+const isMobile=()=>vwW()<700;
 const pushOn=()=>!EDIT; /* items push each other aside only on the public page */
 /* locks keep your desktop arrangement; on phones everything is re-flowed into rows (locks still block dragging) */
 const lpin=o=>!isMobile()&&pinned(o),lall=f=>!isMobile()&&f.lock==='all'; /* the public page always pushes */
@@ -613,7 +626,7 @@ function layRow(items,x0,y0,maxW,obs){obs=obs||[];let x=x0,y=y0,rowH=0,line=[];c
 function groupRows(items){const m={};for(const it of items){const k=it.row??1e6;(m[k]||(m[k]=[])).push(it)}
   return Object.keys(m).sort((a,b)=>a-b).map(k=>m[k].sort((a,c)=>(a.col??0)-(c.col??0)||(a.sub??0)-(c.sub??0)))}
 let strips=null; /* phone tidy only: one sideways-scrolling strip per row */
-function layoutRows(){const maxW=Math.max(120,wrap.clientWidth-2*PAD),mob=isMobile();strips=mob?[]:null;
+function layoutRows(){const maxW=Math.max(120,vwW()-2*PAD),mob=isMobile();strips=mob?[]:null;
   const bObs=[...inC(null).filter(lpin),...bF().filter(lall)];
   const loose=groupRows(inC(null).filter(i=>!lpin(i))).map(items=>({k:items[0].row??1e6,items}));
   const lockB=bObs.filter(o=>o.row!=null).map(o=>({k:o.row,lk:o}));
@@ -642,7 +655,7 @@ function relayoutTidy(){measureTexts();if(S.images.some(i=>i.row==null&&!lpin(i)
 
 /* ---------- free layout ---------- */
 function fitFolders(skip,extra){
-  const maxW=1e9,maxH=EDIT?Math.max(320,wrap.clientHeight-2*PAD):1e9;
+  const maxW=1e9,maxH=EDIT?Math.max(320,vwH()-2*PAD):1e9;
   for(const f of bF()){let r=MINW,b=MINH;const pd=f.pad||{};
     for(const im of S.images)if(im.folder===f.id&&im.id!==skip){r=Math.max(r,im.x+im.w+FPAD);b=Math.max(b,im.y+im.h+FPAD)}
     if(extra&&extra.c===f.id){r=Math.max(r,extra.x+extra.w+FPAD);b=Math.max(b,extra.y+extra.h+FPAD)}
@@ -685,20 +698,21 @@ function measureTexts(){for(const im of S.images)if(isText(im)){const el=els[im.
 function sizeBoard(){let mx=0,my=0;
   for(const f of bF()){mx=Math.max(mx,f.x+f.w);my=Math.max(my,f.y+f.h)}
   for(const im of S.images){if(inFl(im))continue;const f=im.folder?fol(im.folder):null;const ox=f?f.x:0,oy=f?f.y:0;mx=Math.max(mx,ox+im.x+im.w);my=Math.max(my,oy+im.y+im.h)}
-  VW=wrap.clientWidth;VH=wrap.clientHeight;BW=S.mode==='tidy'&&isMobile()?VW:Math.max(VW,mx+PAD);BH=Math.max(VH,my+(S.mode==='tidy'?PAD:240));
+  VW=vwW();VH=vwH();BW=S.mode==='tidy'&&isMobile()?VW:Math.max(VW,mx+PAD);BH=Math.max(VH,my+(S.mode==='tidy'?PAD:240));
   board.style.width=BW+'px';board.style.height=BH+'px'}
 let VW=innerWidth,VH=innerHeight,BW=innerWidth,BH=innerHeight;
 /* keep the floating window in the left third of the screen (dragging may go anywhere; on release it springs back) */
-function clampFl(f){const vw=wrap.clientWidth,vh=wrap.clientHeight;return{x:Math.round(Math.max(8,Math.min(Math.max(8,vw/3-f.w),f.x))),y:Math.round(Math.max(8,Math.min(vh-f.h-72,f.y)))}}
-let flOpen=null;try{const v=localStorage.getItem('artwall-flopen');if(v!=null)flOpen=v==='1'}catch(e){}
-const flIsOpen=()=>flOpen??!isMobile();
+function clampFl(f){const vw=vwW(),vh=vwH();return{x:Math.round(Math.max(8,Math.min(Math.max(8,vw/3-f.w),f.x))),y:Math.round(Math.max(8,Math.min(vh-f.h-72,f.y)))}}
+/* visitors always find it open when they arrive (so it isn't missed); the editor remembers its own choice */
+let flOpen=null;if(EDIT)try{const v=localStorage.getItem('artwall-flopen');if(v!=null)flOpen=v==='1'}catch(e){}
+const flIsOpen=()=>flOpen??true;
 function placeFl(f,el,raw){el._bx=null;el.classList.toggle('closed',!flIsOpen());$('#flb').classList.toggle('on',flIsOpen());
   if(isMobile()){/* phone: opens from the button at the bottom-left, as tall as its contents (shrunk only if wider than the screen) */
-    const vw=wrap.clientWidth,s=Math.min(1,(vw-24)/f.w);let ch=fh(f)+FPAD;for(const k of inC(f.id))ch=Math.max(ch,k.y+k.h+FPAD);
+    const vw=vwW(),s=Math.min(1,(vw-24)/f.w);let ch=fh(f)+FPAD;for(const k of inC(f.id))ch=Math.max(ch,k.y+k.h+FPAD);
     Object.assign(el.style,{left:'12px',top:'auto',bottom:'76px',width:f.w+'px',height:ch+'px',transformOrigin:'0 100%',transform:s<1?`scale(${s})`:''});return}
   /* desktop: anchored at the bottom-left, right above the button (it grows upward and to the right) */
   Object.assign(el.style,{left:'16px',top:'auto',bottom:'70px',width:f.w+'px',height:f.h+'px',transform:''})}
-$('#flb').addEventListener('click',e=>{e.stopPropagation();flOpen=!flIsOpen();try{localStorage.setItem('artwall-flopen',flOpen?'1':'0')}catch(err){}render()});
+$('#flb').addEventListener('click',e=>{e.stopPropagation();flOpen=!flIsOpen();if(EDIT)try{localStorage.setItem('artwall-flopen',flOpen?'1':'0')}catch(err){}render()});
 function render(o={}){
   measureTexts();
   if(S.mode==='free')fitFolders(o.skip,o.extra);
@@ -710,18 +724,18 @@ function render(o={}){
     el.classList.toggle('sel',f.id===selId);el.classList.toggle('locked',!!f.lock);setLock(el,f.lock||'fopen');
     paintTitle(f,el)}
   const useS=S.mode==='tidy'&&isMobile()&&strips,stripOf={},liveS=new Set(),SP=14;
-  wrap.classList.toggle('noxs',!!useS);
+  wrap.classList.toggle('noxs',!!useS);document.documentElement.classList.toggle('noxs',!!useS);
   if(useS)for(const s of strips){let el=stripEls[s.key];
     if(!el){el=document.createElement('div');el.className='strip';const sp=document.createElement('i');sp.className='sp';el.appendChild(sp);stripEls[s.key]=el}
     const par=s.fid?els[s.fid]:board;if(!par)continue;if(el.parentNode!==par)par.appendChild(el);
-    const top=s.y-SP,cw=s.fid?fol(s.fid).w:wrap.clientWidth;setBox(el,{x:0,y:top,w:cw,h:s.h+2*SP});
+    const top=s.y-SP,cw=s.fid?fol(s.fid).w:vwW();setBox(el,{x:0,y:top,w:cw,h:s.h+2*SP});
     let mr=0;for(const id of s.ids){stripOf[id]={el,oy:top};const it=img(id);if(it)mr=Math.max(mr,it.x+it.w)}
     el.firstChild.style.left=mr+'px';liveS.add(s.key)}
   for(const im of S.images){seen.add(im.id);const el=els[im.id]||mkItem(im);if(im.id===o.skip)continue;
     const so=stripOf[im.id],p=so?so.el:(im.folder?els[im.folder]:board);if(el.parentNode!==p)p.appendChild(el);
     paint(im,el,so?so.oy:0);el.style.zIndex=im.z||1;el.classList.toggle('glass',g.has(im.id));el.classList.toggle('sel',im.id===selId);el.classList.toggle('msel',multi.has(im.id)&&im.id!==selId);
     el.classList.toggle('locked',!!im.locked);setLock(el,im.locked?'shut':'open');
-    if(!isText(im)){el.classList.toggle('round',!!im.round);el.classList.toggle('cut',!!im.cut);el.classList.toggle('spoil',!!im.spoil);el.classList.toggle('shown',spoilSeen.has(im.id))}}
+    if(!isText(im)){el.classList.toggle('round',!!im.round);el.classList.toggle('cut',!!im.cut);el.classList.toggle('flat',!!(im.cut&&im.flat));el.classList.toggle('spoil',!!im.spoil);el.classList.toggle('shown',spoilSeen.has(im.id))}}
   for(const id in els)if(!seen.has(id)){els[id].remove();delete els[id]}
   for(const k in stripEls)if(!liveS.has(k)){stripEls[k].remove();delete stripEls[k]}
   sizeBoard();paintBg();updNav();if(editId)placeBar();syncLbar()}
@@ -763,7 +777,7 @@ const LENS=[[620,.78],[300,.6]].map(([d,o],i)=>{const el=document.createElement(
   el.style.width=el.style.height=d+'px';el.style.setProperty('--o',o);el.appendChild(document.createElement('canvas'));
   return{el,r:d/2,cv:el.firstChild,x:-1e4,y:0,tx:-1e4,ty:0}});
 for(const L of [...LENS].reverse())$('#lights').appendChild(L.el);
-function lensPlace(){const bx=-BGM-Math.round(wrap.scrollLeft*PARA),by=-BGM-Math.round(wrap.scrollTop*PARA);
+function lensPlace(){const bx=-BGM-Math.round(SE.scrollLeft*PARA),by=-BGM-Math.round(SE.scrollTop*PARA);
   const M=LENS[0];if(M.x<-9e3)return;const lx=Math.round(M.x-M.r),ly=Math.round(M.y-M.r);
   M.el.style.transform=`translate3d(${lx}px,${ly}px,0)`;M.cv.style.transform=`translate3d(${bx-lx}px,${by-ly}px,0)`;
   /* streak: rotate/stretch the light along the motion; its inner background copy gets the inverse transform so it stays aligned */
@@ -775,7 +789,7 @@ const bgPos={};let bgRun=0,bgUntil=0,bgKey='',bgSc=BGS;
 const baseC=()=>S.bgc||'#232325';let bgcApplied='';
 function paintBg(){if(bgcApplied!==baseC()){bgcApplied=baseC();document.documentElement.style.setProperty('--bgc',bgcApplied)}const on=S.bg==='grad';document.body.classList.toggle('grad',on);if(!on){bgKey='';return}
   bgUntil=performance.now()+400;if(!bgRun)bgRun=requestAnimationFrame(bgFrame)}
-function bgScroll(){if(S.bg==='grad'){bgc.style.transform=`translate3d(${-Math.round(wrap.scrollLeft*PARA)}px,${-Math.round(wrap.scrollTop*PARA)}px,0)`;lensPlace()}}
+function bgScroll(){if(S.bg==='grad'){bgc.style.transform=`translate3d(${-Math.round(SE.scrollLeft*PARA)}px,${-Math.round(SE.scrollTop*PARA)}px,0)`;lensPlace()}}
 function boxBlur(x,w,h,r){const d=x.getImageData(0,0,w,h),a=d.data,t=new Uint8ClampedArray(a.length);r=Math.max(1,Math.round(r));const k=1/(2*r+1);
   const pass=(src,dst,n,m,step,line)=>{for(let j=0;j<m;j++){const base=j*line;for(let c=0;c<3;c++){let s=0;
     for(let i=-r;i<=r;i++)s+=src[base+(i<0?0:i>=n?n-1:i)*step+c];
@@ -832,7 +846,7 @@ function bgFrame(now){bgRun=0;if(S.bg!=='grad')return;
     if(CF){bgx.filter=`blur(${BGBLUR/sc}px)`;bgx.drawImage(bgo,0,0);bgx.filter='none'}else{bgx.drawImage(bgo,0,0);boxBlur(bgx,cw,ch,BGBLUR/sc*.6)}
     paintLens(cw,ch,sc,ox,oy,list,!moving);bgScroll()}
   if(moving||now<bgUntil)bgRun=requestAnimationFrame(bgFrame)}
-wrap.addEventListener('scroll',bgScroll,{passive:true});
+ST.addEventListener('scroll',bgScroll,{passive:true});
 addEventListener('resize',()=>paintBg());
 const bgp=$('#bgp');let bgFid=null,bgBefore=null;
 function openBg(cx,cy,fid){closeMenu();bgFid=fid||null;bgTab=fid||S.bg==='grad'?'grad':'solid';bgBefore=snap();buildBgp();bgp.classList.add('show');
@@ -908,14 +922,14 @@ function updNav(){document.body.classList.toggle('mob',isMobile());document.body
       d.addEventListener('click',()=>{if(navMoved)return;goFolder(f.id)});fnav.appendChild(d)}}
   placeNav();markNav()}
 function goFolder(id){const f=fol(id);if(!f)return;
-  wrap.scrollTo({top:Math.max(0,f.y-16),left:S.mode==='free'?Math.max(0,f.x-16):0,behavior:'smooth'});
+  SE.scrollTo({top:Math.max(0,f.y-16),left:S.mode==='free'?Math.max(0,f.x-16):0,behavior:'smooth'});
   if(isMobile())fnav.classList.remove('open')}
 function placeNav(free){if(isMobile()||!navPos){fnav.classList.remove('placed');fnav.style.left=fnav.style.top='';return}
   const p=free?navPos:clampNav(navPos);fnav.classList.add('placed');fnav.style.left=p.l+'px';fnav.style.top=p.t+'px'}
-let markT=0;function markNav(){const y=wrap.scrollTop+wrap.clientHeight*.4;let cur=null;
+let markT=0;function markNav(){const y=SE.scrollTop+vwH()*.4;let cur=null;
   for(const f of S.folders)if(f.y<=y&&(!cur||f.y>cur.y))cur=f;
   fnav.querySelectorAll('.it').forEach(d=>d.classList.toggle('cur',!!cur&&d.dataset.id===cur.id))}
-wrap.addEventListener('scroll',()=>{if(!markT)markT=requestAnimationFrame(()=>{markT=0;markNav()})});
+ST.addEventListener('scroll',()=>{if(!markT)markT=requestAnimationFrame(()=>{markT=0;markNav()})});
 let navDrag=null,navMoved=false;
 fnav.addEventListener('pointerdown',e=>{if(isMobile()||e.button!==0)return;e.stopPropagation();
   const r=fnav.getBoundingClientRect();navDrag={sx:e.clientX,sy:e.clientY,l0:r.left,t0:r.top};navMoved=false});
@@ -1056,7 +1070,7 @@ $('#href').addEventListener('input',e=>{const im=edObj();if(im){const v=e.target
 $('#href').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const t=edTx();if(t)t.focus()}});
 $('#swr').addEventListener('input',e=>{const im=edObj();if(im){im.sw=+e.target.value;if(im.sc==null)im.sc=6;textChanged()}});
 for(const r of ['#opr','#swr','#flr'])$(r).addEventListener('change',()=>{const t=edTx();if(t)t.focus()});
-wrap.addEventListener('scroll',()=>{if(editId)placeBar()});
+ST.addEventListener('scroll',()=>{if(editId)placeBar()});
 
 /* ---------- add / remove ---------- */
 async function addFiles(files,p){const list=[...files].filter(f=>f&&f.type&&f.type.startsWith('image/'));if(!list.length)return;
@@ -1081,7 +1095,7 @@ function newText(p,extra){const b=snap(),c=p.c;
 function delImg(id){if(!img(id))return;if(editId===id){editId=null;tbar.classList.remove('show')}const b=snap();S.images=S.images.filter(i=>i.id!==id);if(selId===id)selId=null;if(hoverId===id)hoverId=null;
   if(S.mode==='tidy')tidy();render();save();commit(b)}
 function addFloat(){if(flF())return;const b=snap(),id=uid('f');
-  S.folders.push({id,name:'浮動視窗',fl:true,x:16,y:Math.max(8,wrap.clientHeight-420),w:240,h:340,z:++S.zc});flOpen=true;
+  S.folders.push({id,name:'浮動視窗',fl:true,x:16,y:Math.max(8,vwH()-420),w:240,h:340,z:++S.zc});flOpen=true;
   S.images.push({id:uid('t'),type:'text',folder:id,x:FPAD,y:22,w:60,h:30,z:++S.zc,text:'文字',size:15,color:2,font:'sans',bold:false,sw:0,sc:6,hollow:false,op:1});
   render();save();commit(b)}
 function newFolder(cx,cy){const b=snap(),p=bpt(cx,cy),f={id:uid('f'),name:'資料夾 '+(S.folders.length+1),x:Math.round(p.x),y:Math.round(p.y),w:MINW,h:MINH,z:++S.zc};
@@ -1142,7 +1156,7 @@ function snapH(im,h,top){const g=$('#guide');if(S.mode!=='tidy'){g.style.display
   let best=null;for(const o of inC(im.folder||null))if(o!==im){const dd=Math.abs(o.h-h);if(dd<10&&(!best||dd<best.d))best={d:dd,h:o.h}}
   if(!best){g.style.display='none';return h}
   const f=im.folder?fol(im.folder):null,ox=f?f.x:0,oy=f?f.y:0,y=top?im.y+(h-best.h):im.y+best.h;
-  Object.assign(g.style,{display:'block',left:(ox+(f?FPAD:PAD))+'px',width:((f?f.w-2*FPAD:wrap.clientWidth-2*PAD))+'px',top:(oy+(top?y:y))+'px'});
+  Object.assign(g.style,{display:'block',left:(ox+(f?FPAD:PAD))+'px',width:((f?f.w-2*FPAD:vwW()-2*PAD))+'px',top:(oy+(top?y:y))+'px'});
   return best.h}
 function resizeMove(d,e){const im=img(d.id),b=d.b0,dx=e.clientX-d.sx,dy=e.clientY-d.sy,dir=d.dir;
   if(dir.length===2){const sx=dir.includes('e')?1:-1,sy=dir.includes('s')?1:-1;
@@ -1172,7 +1186,7 @@ function resizeMove(d,e){const im=img(d.id),b=d.b0,dx=e.clientX-d.sx,dy=e.client
   render()}
 function folderResizeMove(d,e){const f=fol(d.id),a=d.f0,dx=e.clientX-d.sx,dy=e.clientY-d.sy,LIM=300,cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   if(f.fl){/* floating window: plain free resize from any edge */
-    let w=a.w,h=a.h;if(d.dir==='e')w=a.w+dx;if(d.dir==='n')h=a.h-dy;w=Math.max(56,Math.min(wrap.clientWidth-32,w));h=Math.max(36,Math.min(wrap.clientHeight-90,h));
+    let w=a.w,h=a.h;if(d.dir==='e')w=a.w+dx;if(d.dir==='n')h=a.h-dy;w=Math.max(56,Math.min(vwW()-32,w));h=Math.max(36,Math.min(vwH()-90,h));
     f.w=Math.round(w);f.h=Math.round(h);f.x=Math.round(d.dir==='w'?a.x+a.w-w:a.x);f.y=Math.round(d.dir==='n'?a.y+a.h-h:a.y);if(S.mode==='tidy'){layoutFl();render()}else placeFl(f,d.el,true);return}
   if(S.mode==='tidy'){if(d.dir!=='s')return;f.mh=0;layoutRows();const nat=f.h;let t=Math.max(nat,a.h+dy),snapped=false;
     for(const c of [nat,...S.folders.filter(o=>o!==f).map(o=>o.h)])if(c>=nat&&Math.abs(t-c)<14){t=c;snapped=true;break}
@@ -1192,7 +1206,7 @@ function moveDrag(e){const d=drag;
   if(d.k==='irz')return resizeMove(d,e);
   if(d.k==='frz')return folderResizeMove(d,e);
   if(d.fl){const f=fol(d.id);f.x=Math.round(e.clientX-d.ox);f.y=Math.round(e.clientY-d.oy);placeFl(f,d.el,true);return}
-  if(e.clientY>innerHeight-50)wrap.scrollTop+=16;else if(e.clientY<50)wrap.scrollTop-=16;
+  if(e.clientY>innerHeight-50)SE.scrollTop+=16;else if(e.clientY<50)SE.scrollTop-=16;
   const p=bpt(e.clientX,e.clientY);d.bx=p.x-d.ox;d.by=p.y-d.oy;d.el.style.left=d.bx+'px';d.el.style.top=d.by+'px';
   if(S.mode==='tidy'){tidyPreview(d,e);render({skip:d.id});return}
   restore(d);
@@ -1283,7 +1297,7 @@ wrap.addEventListener('contextmenu',e=>{if(typing(e.target))return;e.preventDefa
     if(EDIT&&o&&o.g){openMenu(cx,cy,[['選取整個群組',()=>selectItem(id)],['取消群組',()=>{selectItem(id);ungroupSel()}],'-',['刪除這個物件',()=>delImg(id)]]);return}
     if(isText(o)){if(EDIT)openMenu(cx,cy,[['編輯文字',()=>startEdit(id)],'-',['刪除',()=>delImg(id)]]);return}
     if(isLine(o)){if(EDIT)openMenu(cx,cy,[['線條樣式…',()=>select(id)],'-',['刪除',()=>delImg(id)]]);return}
-    const items=EDIT?[['複製圖片',()=>copyImg(id)],['圖片資訊',()=>openInfo(id)],'-',[(o.round?'✓ ':'')+'圓形（頭像）',()=>flag(id,'round')],[(o.cut?'✓ ':'')+'透明背景（去背圖）',()=>flag(id,'cut')],[(o.spoil?'✓ ':'')+'暴雷內容（模糊遮蔽）',()=>flag(id,'spoil')],'-',['刪除',()=>delImg(id)]]:[['圖片資訊',()=>openInfo(id)]];
+    const items=EDIT?[['複製圖片',()=>copyImg(id)],['圖片資訊',()=>openInfo(id)],'-',[(o.round?'✓ ':'')+'圓形（頭像）',()=>flag(id,'round')],[(o.cut?'✓ ':'')+'透明背景（去背圖）',()=>flag(id,'cut')],...(o.cut?[[(o.flat?'':'✓ ')+'　陰影外框',()=>flag(id,'flat')]]:[]),[(o.spoil?'✓ ':'')+'暴雷內容（模糊遮蔽）',()=>flag(id,'spoil')],'-',['刪除',()=>delImg(id)]]:[['圖片資訊',()=>openInfo(id)]];
     openMenu(cx,cy,items);return}
   if(!EDIT)return;
   const p=at(cx,cy);
@@ -1336,7 +1350,9 @@ $('.stage').addEventListener('touchend',e=>{if(!tch)return;
   if(e.touches.length===0){if(zs<=1.01)resetZ();tch=null}});
 /* no pinch-zoom on the page itself (iOS ignores the viewport setting, so block its gesture events too) */
 document.addEventListener('gesturestart',e=>e.preventDefault());
-document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!info.contains(e.target))e.preventDefault()},{passive:false});
+if(EDIT)document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!info.contains(e.target))e.preventDefault()},{passive:false});
+/* the page behind the picture viewer doesn't scroll */
+info.addEventListener('wheel',e=>{if(!e.target.closest('.notev'))e.preventDefault()},{passive:false});
 function stepInfo(d){const l=infoSibs();if(l.length<2)return;const i=l.findIndex(o=>o.id===infoId);openInfo(l[(i+d+l.length)%l.length].id)}
 $('.stage .spo').addEventListener('click',e=>{e.stopPropagation();if(!infoId)return;spoilSeen.add(infoId);$('.stage').classList.remove('spoil');const el=els[infoId];if(el)el.classList.add('shown')});
 $('.nav.prev').addEventListener('click',()=>stepInfo(-1));
@@ -1435,7 +1451,7 @@ lbar.addEventListener('click',e=>{const k=e.target.closest('[data-k]'),c=e.targe
 for(const [id,key,f] of [['#lsw','sw',v=>v],['#lop','op',v=>v/100]]){const r=$(id);
   r.addEventListener('pointerdown',()=>{lbBefore=snap()});r.addEventListener('input',()=>{const o=img(selId);if(isLine(o)){o[key]=f(+r.value);render();save()}});
   r.addEventListener('change',()=>{commit(lbBefore);lbBefore=null})}
-wrap.addEventListener('scroll',()=>{if(lbar.classList.contains('show'))syncLbar()},{passive:true});
+ST.addEventListener('scroll',()=>{if(lbar.classList.contains('show'))syncLbar()},{passive:true});
 
 /* ---------- lasso: drag on empty space to select several items (Ctrl/Shift adds to the selection) ---------- */
 const mqEl=document.createElement('div');mqEl.id='marq';document.body.appendChild(mqEl);let mq=null;
@@ -1583,7 +1599,7 @@ function setupFx(){
   for(const o of ents){o.el.classList.add('fx');seen.observe(o.el);if(o.pic)near.observe(o.el)}}
 /* public page: on the visitor's first scroll/swipe, slide everything into tidy rows,
    then quietly switch back to free mode (same positions) so they can drag things around */
-function armAutoTidy(){const evs=[[wrap,'wheel'],[wrap,'touchmove'],[wrap,'scroll'],[document,'keydown']];
+function armAutoTidy(){const evs=[[wrap,'wheel'],[wrap,'touchmove'],[ST,'scroll'],[document,'keydown']];
   const go=()=>{evs.forEach(([t,n])=>t.removeEventListener(n,go));autoTidy()};
   evs.forEach(([t,n])=>t.addEventListener(n,go,{passive:true}))}
 function autoTidy(){if(S.mode!=='free')return;if(drag){armAutoTidy();return}tidy();render();
