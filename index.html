@@ -1627,8 +1627,8 @@ function migrate(){S.zc=S.zc||1;
     catch(e){db=null}}
   else await loadSite(false).catch(()=>false);
   if(LOCAL)makeThumbs();
-  migrate();if(!EDIT&&isMobile())tidy();else if(S.mode==='tidy')relayoutTidy();render();if(EDIT)gc();else setupFx();
-  if(!EDIT&&S.mode==='free')armAutoTidy();
+  /* visitors (phone and computer) always get the tidy layout; the editor keeps whichever mode was saved */
+  migrate();if(!EDIT)tidy();else if(S.mode==='tidy')relayoutTidy();render();if(EDIT)gc();else setupFx();
   requestAnimationFrame(()=>requestAnimationFrame(()=>board.classList.add('anim')));
   if(document.fonts){const re=()=>{for(const id in els)els[id]._mk=null;if(S.mode==='tidy')relayoutTidy();render()};
     document.fonts.ready.then(re);document.fonts.addEventListener('loadingdone',re)}
