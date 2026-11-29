@@ -694,7 +694,8 @@ function paint(im,el,oy=0){
     else Object.assign(ln.style,{inset:'',border:'0',background:GRAYS[im.color??3],height:t+'px',width:'100%',top:'50%',left:'0',marginTop:(-t/2)+'px',marginLeft:'0'})}
   else{setBox(el,oy?{x:im.x,y:im.y-oy,w:im.w,h:im.h}:im);const c=cropOf(im),cw=im.w/(c.r-c.l),ch=im.h/(c.b-c.t),k=cw+','+ch+','+c.l+','+c.t;
     if(el._ck!==k){el._ck=k;const pic=el.querySelector('.clip img');
-      pic.style.width=cw+'px';pic.style.height=ch+'px';pic.style.left=(-c.l*cw)+'px';pic.style.top=(-c.t*ch)+'px'}}}
+      pic.style.width=cw+'px';pic.style.height=ch+'px';pic.style.left=(-c.l*cw)+'px';pic.style.top=(-c.t*ch)+'px'}
+    if(EDIT){const want=thumbs[im.id]&&!thumbStale(im)?thumbs[im.id]:urls[im.id];if(want&&el._src!==want){el._src=want;el.querySelector('.clip img').src=want}}}}
 function measureTexts(){for(const im of S.images)if(isText(im)){const el=els[im.id]||mkItem(im);
   if(!el.parentNode)(im.folder&&els[im.folder]||board).appendChild(el);paint(im,el)}}
 function sizeBoard(){let mx=0,my=0;
@@ -1381,9 +1382,15 @@ info.addEventListener('pointerdown',e=>{if(e.target===info)closeInfo()});
 const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif','image/svg+xml':'svg','image/bmp':'bmp'};
 async function writeFile(dir,name,blob){const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(blob);await w.close()}
 let saving=false;
-async function mkThumb(b){try{const bm=await createImageBitmap(b),s=Math.min(1,1000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+/* Preview size follows how big the picture is shown: twice its on-screen size (sharp on high-DPI screens),
+   at least 1000px, never above the original. im.ts = long side of the current preview, im.nl = the original's long side. */
+function needL(im){const c=cropOf(im),cw=im.w/(c.r-c.l),ch=im.h/(c.b-c.t);return Math.max(1000,Math.ceil(Math.max(cw,ch)*2/250)*250)}
+const thumbStale=im=>(im.ts||1000)<Math.min(needL(im),im.nl||Infinity);
+async function thumbFor(im,b){try{const bm=await createImageBitmap(b),nl=Math.max(bm.width,bm.height),L=needL(im),s=Math.min(1,L/nl),c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(bm.width*s));c.height=Math.max(1,Math.round(bm.height*s));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
-  return await new Promise(r=>c.toBlob(r,'image/webp',.85))}catch(e){return null}}
+  const t=await new Promise(r=>c.toBlob(r,'image/webp',.85));if(!t)return null;
+  im.nl=nl;im.ts=Math.max(c.width,c.height);thumbBlobs[im.id]=t;if(thumbs[im.id]&&thumbs[im.id].startsWith('blob:'))URL.revokeObjectURL(thumbs[im.id]);
+  thumbs[im.id]=URL.createObjectURL(t);if(db)op('blobs','readwrite',s=>s.put(t,im.id+'_s')).catch(()=>{});return t}catch(e){return null}}
 let curDir=null;
 /* local editor: build missing previews in the background, one at a time, and swap them into the wall */
 /* does a picture have see-through pixels? (sampled at 64x64) */
@@ -1396,8 +1403,8 @@ async function makeThumbs(){if(thumbing||!db)return;thumbing=true;
     for(const im of [...S.images]){if(!isPic(im)||im.ac||!blobs[im.id])continue;im.ac=1;if(await hasAlpha(blobs[im.id])){im.cut=true;flagged=true}}
     if(flagged){render();save()}
     for(const im of [...S.images]){if(!isPic(im)||thumbs[im.id])continue;const b=blobs[im.id];if(!b||b.type==='image/gif')continue;
-    const t=await mkThumb(b);if(!t)continue;thumbBlobs[im.id]=t;thumbs[im.id]=URL.createObjectURL(t);op('blobs','readwrite',s=>s.put(t,im.id+'_s')).catch(()=>{});
-    const el=els[im.id],pic=el&&el.querySelector(':scope>.clip>img');if(pic&&EDIT)pic.src=thumbs[im.id];
+    const t=await thumbFor(im,b);if(!t)continue;
+    const el=els[im.id];if(el&&EDIT)paint(im,el);
     await new Promise(r=>setTimeout(r,30))}}finally{thumbing=false}}
 async function getDir(pick,allowPick){
   if(!pick){let dir=curDir;if(!dir)try{dir=await op('meta','readonly',s=>s.get('dir'))}catch(e){}
@@ -1416,9 +1423,10 @@ async function exportSite(pick,allowPick=true){if(saving)return;
       if(isPic(im)){const b=blobs[im.id];if(!b)continue;const name=im.id+'.'+(EXT[b.type]||'png');keep.add(name);o.src='images/'+name;
         let same=false;try{same=(await (await imgDir.getFileHandle(name)).getFile()).size===b.size}catch(e){}
         if(!same)await writeFile(imgDir,name,b);
-        /* small preview (max 1000px) for the wall; the full file is only loaded in the info page */
+        /* preview for the wall, sized to how big the picture is shown now (see needL); the full file is only loaded in the info page */
         if(b.type!=='image/gif'){const tn=im.id+'.webp';let has=false;try{await sDir.getFileHandle(tn);has=true}catch(e){}
-          if(!has){const t=thumbBlobs[im.id]||await mkThumb(b);if(t)await writeFile(sDir,tn,t)}
+          const stale=thumbStale(im);
+          if(!has||stale){const t=(!stale&&thumbBlobs[im.id])||await thumbFor(im,b);if(t)await writeFile(sDir,tn,t);if(im.ts){o.ts=im.ts;o.nl=im.nl}}
           try{await sDir.getFileHandle(tn);keepS.add(tn);o.thumb='images/s/'+tn}catch(e){}}}
       out.images.push(o)}
     for await(const [name,h] of imgDir.entries())if(h.kind==='file'&&!keep.has(name))await imgDir.removeEntry(name);
