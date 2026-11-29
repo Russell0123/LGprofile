@@ -191,6 +191,7 @@ button:hover{color:var(--hi)}
 #tools button{border:0;padding:6px 10px;display:flex;align-items:center;color:var(--ui)}
 #tools button:hover{color:var(--hi);background:rgba(255,255,255,.08)}
 #tools button:disabled{opacity:.35;pointer-events:none}
+#tools button.on{color:var(--hi);background:rgba(255,255,255,.14)}
 #tools .sep{width:1px;height:16px;background:rgba(255,255,255,.14);margin:0 4px}
 body.view #tools{display:none}
 #tools .grip{display:flex;align-items:center;padding:0 4px 0 8px;color:var(--ui2);cursor:grab;touch-action:none}
@@ -365,7 +366,7 @@ body.mob #bt{display:none!important}
 </div><iframe id="pvf" title="預覽"></iframe></div>
 <div id="fnav"></div>
 
-<div id="tools"><span class="grip" title="拖曳移動工具列"><svg viewBox="0 0 8 16" width="8" height="16" fill="currentColor"><circle cx="2" cy="4" r="1.1"/><circle cx="6" cy="4" r="1.1"/><circle cx="2" cy="8" r="1.1"/><circle cx="6" cy="8" r="1.1"/><circle cx="2" cy="12" r="1.1"/><circle cx="6" cy="12" r="1.1"/></svg></span><button data-t="img" title="上傳圖片"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="5.7" cy="6.5" r="1.2"/><path d="m3 12 3.5-3.5 2.5 2.5 2-2 2 2"/></svg></button><button data-t="text" title="新增文字"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4V2.8h10V4M8 2.8v10.4M6 13.2h4"/></svg></button><button data-t="link" title="新增連結"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.7.7M9.2 6.8a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.7-.7"/></svg></button><button data-t="line" title="新增線條（橫線／直線／框線）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 5h12M5.5 8.5v5M2 11h3.5"/><rect x="8" y="8.5" width="6" height="5" rx=".5"/></svg></button><button data-t="folder" title="建立資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H8L6.5 3.5H3A1 1 0 0 0 2 4.5z"/><path d="M8 7.5v3.5M6.25 9.25h3.5"/></svg></button><button data-t="float" title="新增浮動視窗（左下角）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><rect x="3.8" y="7.5" width="4.5" height="4.2" rx=".8"/></svg></button><button data-t="bg" title="背景設定"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2a5.8 5.8 0 0 0 0 11.6z" fill="currentColor"/></svg></button><i class="sep"></i><button data-t="save" title="儲存（Ctrl+S）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h8.2L13.5 4.8V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M5 2.5v3.5h5V2.5M5 13.5V9.5h6v4"/></svg></button><button data-t="saveas" title="另存到其他資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h6L11 4.5V7M2 3.5v9a1 1 0 0 0 1 1h4.5"/><path d="M5 2.5v3h4v-3"/><path d="M12 9v5M9.5 11.5 12 14l2.5-2.5"/></svg></button><button data-t="open" title="讀取存檔資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 0 0 1 1h9.3a1 1 0 0 0 1-.8l1.2-5A.8.8 0 0 0 13.7 6H5.4a1 1 0 0 0-1 .8L3 12.5"/><path d="M2 4.5a1 1 0 0 1 1-1h3.5L8 5h4a1 1 0 0 1 1 1"/></svg></button><i class="sep"></i><button data-t="help" title="使用說明"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.8" r=".5" fill="currentColor"/></svg></button></div>
+<div id="tools"><span class="grip" title="拖曳移動工具列"><svg viewBox="0 0 8 16" width="8" height="16" fill="currentColor"><circle cx="2" cy="4" r="1.1"/><circle cx="6" cy="4" r="1.1"/><circle cx="2" cy="8" r="1.1"/><circle cx="6" cy="8" r="1.1"/><circle cx="2" cy="12" r="1.1"/><circle cx="6" cy="12" r="1.1"/></svg></span><button data-t="img" title="上傳圖片"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="5.7" cy="6.5" r="1.2"/><path d="m3 12 3.5-3.5 2.5 2.5 2-2 2 2"/></svg></button><button data-t="folder" title="建立資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H8L6.5 3.5H3A1 1 0 0 0 2 4.5z"/><path d="M8 7.5v3.5M6.25 9.25h3.5"/></svg></button><button data-t="text" title="新增文字"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4V2.8h10V4M8 2.8v10.4M6 13.2h4"/></svg></button><button data-t="line" title="新增線條（橫線／直線／框線）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 5h12M5.5 8.5v5M2 11h3.5"/><rect x="8" y="8.5" width="6" height="5" rx=".5"/></svg></button><button data-t="float" title="浮動視窗：開啟／移除"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><rect x="3.8" y="7.5" width="4.5" height="4.2" rx=".8"/></svg></button><button data-t="bg" title="背景設定"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M8 2.2a5.8 5.8 0 0 0 0 11.6z" fill="currentColor"/></svg></button><i class="sep"></i><button data-t="save" title="儲存（Ctrl+S）"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h8.2L13.5 4.8V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M5 2.5v3.5h5V2.5M5 13.5V9.5h6v4"/></svg></button><button data-t="saveas" title="另存到其他資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h6L11 4.5V7M2 3.5v9a1 1 0 0 0 1 1h4.5"/><path d="M5 2.5v3h4v-3"/><path d="M12 9v5M9.5 11.5 12 14l2.5-2.5"/></svg></button><button data-t="open" title="讀取存檔資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 0 0 1 1h9.3a1 1 0 0 0 1-.8l1.2-5A.8.8 0 0 0 13.7 6H5.4a1 1 0 0 0-1 .8L3 12.5"/><path d="M2 4.5a1 1 0 0 1 1-1h3.5L8 5h4a1 1 0 0 1 1 1"/></svg></button><i class="sep"></i><button data-t="help" title="使用說明"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><circle cx="8" cy="4.8" r=".5" fill="currentColor"/></svg></button></div>
 <div id="bar">
   <button id="bn" title="資料夾"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 4h8M6 8h8M6 12h8"/><circle cx="2.8" cy="4" r=".9" fill="currentColor"/><circle cx="2.8" cy="8" r=".9" fill="currentColor"/><circle cx="2.8" cy="12" r=".9" fill="currentColor"/></svg></button>
   <button id="bv" title="預覽上架後的樣子"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg></button>
@@ -427,13 +428,13 @@ body.mob #bt{display:none!important}
 <li>把存檔資料夾<b>整個拖進去</b> → 拿到網址，完成！</li>
 </ol><p class="tip"><b>更新網站</b>：Ctrl+S → 到 Netlify 你的網站 → Deploys → 再把資料夾拖進去。<br>免費方案每月大約可以上架 20 次，改好一批再上傳。</p></details>
 <details><summary>新增東西</summary><ul>
-<li>左上角工具列：上傳圖片、新增文字、新增連結、建立資料夾、新增浮動視窗、背景設定。新增的東西會放在畫面中間（在資料夾上就放進資料夾）。</li>
+<li>左上角工具列：上傳圖片、建立資料夾、新增文字、新增線條、浮動視窗（按一下新增，再按一下移除）、背景設定。新增的東西會放在畫面中間（在資料夾上就放進資料夾）。</li>
 <li>圖片也可以：雙擊空白處、把圖片檔拖進來、或 Ctrl+V 貼上。</li>
 <li>在任何地方按右鍵，也有同樣的新增選單。</li>
 </ul></details>
 <details><summary>編輯文字與連結</summary><ul>
 <li>雙擊文字進入編輯，上方工具列可改顏色、輪廓、透明度、大小、字型、粗體、對齊、自動換行（左右把手調寬度）、可折疊（訪客點箭頭展開）。</li>
-<li>連結：在工具列最後一排選圖示並貼上網址；文字刪光就只剩圖示。</li>
+<li>連結：新增文字後，在文字工具列最後一排選圖示並貼上網址；文字刪光就只剩圖示。</li>
 <li>資料夾標題也可以雙擊，用同樣的工具列改樣式。</li>
 </ul></details>
 <details><summary>圖片</summary><ul>
@@ -718,7 +719,7 @@ function render(o={}){
   if(S.mode==='free')fitFolders(o.skip,o.extra);
   $('#bt').classList.toggle('on',S.mode==='tidy');board.classList.toggle('tidy',S.mode==='tidy');
   const g=glassFlags(),seen=new Set();
-  document.body.classList.toggle('hasflt',!!flF());
+  document.body.classList.toggle('hasflt',!!flF());$('#tools [data-t="float"]').classList.toggle('on',!!flF());
   for(const f of S.folders){seen.add(f.id);const el=els[f.id]||mkFolder(f),par=f.fl?wrap:board;if(el.parentNode!==par)par.appendChild(el);el.classList.toggle('flt',!!f.fl);el.classList.toggle('folded',folded(f));
     if(f.fl)placeFl(f,el,!!(drag&&drag.on&&drag.id===f.id));else if(f.id!==o.skip)setBox(el,f);el.style.zIndex=f.fl?99990:(f.z||1);el.classList.toggle('glass',g.has(f.id));
     el.classList.toggle('sel',f.id===selId);el.classList.toggle('locked',!!f.lock);setLock(el,f.lock||'fopen');
@@ -1301,7 +1302,7 @@ wrap.addEventListener('contextmenu',e=>{if(typing(e.target))return;e.preventDefa
     openMenu(cx,cy,items);return}
   if(!EDIT)return;
   const p=at(cx,cy);
-  const items=[['上傳圖片',()=>{pending=p;fileIn.value='';fileIn.click()}],['貼上圖片',()=>pasteClip(p)],['新增文字',()=>newText(p)],['新增連結',()=>newText(p,{text:'Instagram',icon:'instagram',size:28,href:''})],['新增線條…',()=>lineMenu(cx,cy,p)],['建立資料夾',()=>newFolder(cx,cy)]];
+  const items=[['上傳圖片',()=>{pending=p;fileIn.value='';fileIn.click()}],['貼上圖片',()=>pasteClip(p)],['新增文字',()=>newText(p)],['新增線條…',()=>lineMenu(cx,cy,p)],['建立資料夾',()=>newFolder(cx,cy)]];
   if(p.c&&isFl(fol(p.c))){const fid=p.c;items.push('-',['刪除浮動視窗',()=>delFolder(fid)])}
   else if(p.c){const fid=p.c;items.push('-',['重新命名',()=>rename(fid)],['區域背景顏色…',()=>openBg(cx,cy,fid)],['刪除資料夾（含內容）',()=>delFolder(fid)])}
   else items.push('-',['背景…',()=>openBg(cx,cy,null)]);
@@ -1498,10 +1499,9 @@ async function loadProject(){if(!window.showDirectoryPicker){toast('這個瀏覽
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t,r=b.getBoundingClientRect();
   if(t==='img'){pending=midAt();fileIn.value='';fileIn.click()}
   else if(t==='text')newText(midAt());
-  else if(t==='link')newText(midAt(),{text:'Instagram',icon:'instagram',size:28,href:''});
   else if(t==='line')lineMenu(r.left,r.bottom+6,midAt());
   else if(t==='folder')newFolder(innerWidth/2-130,innerHeight*.35);
-  else if(t==='float'){if(flF())toast('已經有浮動視窗了（在它上面按右鍵可以刪除）');else addFloat()}
+  else if(t==='float'){if(flF())delFolder(flF().id);else addFloat()}
   else if(t==='bg')openBg(r.left,r.bottom+8,null);
   else if(t==='save')exportSite();
   else if(t==='saveas')exportSite(true);
