@@ -700,8 +700,10 @@ function measureTexts(){for(const im of S.images)if(isText(im)){const el=els[im.
   if(!el.parentNode)(im.folder&&els[im.folder]||board).appendChild(el);paint(im,el)}}
 function sizeBoard(){let mx=0,my=0;
   for(const f of bF()){mx=Math.max(mx,f.x+f.w);my=Math.max(my,f.y+f.h)}
-  for(const im of S.images){if(inFl(im))continue;const f=im.folder?fol(im.folder):null;const ox=f?f.x:0,oy=f?f.y:0;mx=Math.max(mx,ox+im.x+im.w);my=Math.max(my,oy+im.y+im.h)}
-  VW=vwW();VH=vwH();BW=S.mode==='tidy'&&isMobile()?VW:Math.max(VW,mx+PAD);BH=Math.max(VH,my+(S.mode==='tidy'?PAD:240));
+  /* things hidden inside a folded folder don't count: the page ends just below the last thing you can see */
+  for(const im of S.images){if(inFl(im))continue;const f=im.folder?fol(im.folder):null;if(folded(f))continue;const ox=f?f.x:0,oy=f?f.y:0;mx=Math.max(mx,ox+im.x+im.w);my=Math.max(my,oy+im.y+im.h)}
+  /* bottom margin: visitors get ~50px under the last item; the editor keeps its working room */
+  VW=vwW();VH=vwH();BW=S.mode==='tidy'&&isMobile()?VW:Math.max(VW,mx+PAD);BH=Math.max(VH,my+(!EDIT?50:S.mode==='tidy'?PAD:240));
   board.style.width=BW+'px';board.style.height=BH+'px'}
 let VW=innerWidth,VH=innerHeight,BW=innerWidth,BH=innerHeight;
 /* keep the floating window in the left third of the screen (dragging may go anywhere; on release it springs back) */
@@ -1265,6 +1267,8 @@ function pointerEnd(e){if(!drag)return;flushMove();const d=drag;drag=null;
   if(e.type==='pointercancel')return;
   const o=img(d.id);
   if(d.k==='irz')select(d.id);
+  /* a folded folder opens with a click/tap anywhere on it (dragging still needs press-and-move) */
+  else if((d.k==='folder'||d.k==='tap')&&folded(fol(d.id))){toggleFold(d.id);if(EDIT)select(d.id)}
   else if(!EDIT&&o&&o.href){const u=hrefOf(o.href);if(u)window.open(u,'_blank','noopener')}
   else if(!EDIT&&o&&o.spoil&&!spoilSeen.has(o.id)){spoilSeen.add(o.id);d.el.classList.add('shown')}
   else if(!EDIT&&o&&isPic(o)&&!(d.touch&&selId!==d.id))openInfo(d.id);
